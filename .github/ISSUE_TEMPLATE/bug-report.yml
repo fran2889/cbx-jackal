@@ -1,0 +1,104 @@
+name: Bug Report
+description: Report a bug or unexpected behavior
+labels: ['bug']
+body:
+    - type: markdown
+      attributes:
+          value: |
+              Before submitting, check the
+              [troubleshooting section](https://github.com/fran2889/cbx-jackal#the-one-trap-worth-knowing-about)
+              first.
+
+              Confirm you are on the
+              [latest release](https://github.com/fran2889/cbx-jackal/releases/latest)
+              and that this is not a
+              [known issue](https://github.com/fran2889/cbx-jackal/issues).
+    - type: textarea
+      id: description
+      attributes:
+          label: Description
+          description: What goes wrong?
+      validations:
+          required: true
+    - type: textarea
+      id: steps
+      attributes:
+          label: Steps to Reproduce
+          description: >-
+              Start from a fresh shell, then list each step in order, including
+              the archive shape and the flags used.
+      validations:
+          required: true
+    - type: textarea
+      id: expected
+      attributes:
+          label: Expected Behavior
+    - type: textarea
+      id: actual
+      attributes:
+          label: Actual Behavior
+      validations:
+          required: true
+    - type: input
+      id: version
+      attributes:
+          label: Version
+          description: The output of `cbx-jackal --version`.
+          placeholder: '0.1.0'
+      validations:
+          required: true
+    - type: input
+      id: python
+      attributes:
+          label: Python version
+          placeholder: '3.14.0'
+      validations:
+          required: true
+    - type: input
+      id: os
+      attributes:
+          label: Operating System
+          placeholder: 'Ubuntu 24.04'
+      validations:
+          required: true
+    - type: input
+      id: tool_versions
+      attributes:
+          label: External tool versions
+          description: The outputs of `cjxl --version` and `djxl --version`.
+          placeholder: 'cjxl 0.11.1, djxl 0.11.1'
+      validations:
+          required: false
+    - type: input
+      id: command_run
+      attributes:
+          label: Command run
+          description: The exact command you ran, including any flags.
+          placeholder: 'cbx-jackal book.cbz --max-width 1600'
+      validations:
+          required: true
+    - type: input
+      id: exit_code
+      attributes:
+          label: Exit code
+          description: The code from `echo $?` after the command.
+          placeholder: '0'
+      validations:
+          required: true
+    - type: textarea
+      id: output
+      attributes:
+          label: Output or Error Output
+          description: >-
+              Paste the full report, warning, or traceback. Do not trim it. If
+              there was no report, paste the error.
+          render: shell
+      validations:
+          required: true
+    - type: upload
+      id: attachments
+      attributes:
+          label: Screenshots or recordings
+          description: Drag in a capture that shows the problem. Paste text output into Output or Error Output instead.
+      validations:
+          required: false

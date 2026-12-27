@@ -1,0 +1,8 @@
+blank_issues_enabled: false
+contact_links:
+    - name: Troubleshooting
+      url: https://github.com/fran2889/cbx-jackal#the-one-trap-worth-knowing-about
+      about: Lossless JPEG behavior and other common fixes.
+    - name: Report a security vulnerability
+      url: https://github.com/fran2889/cbx-jackal/security/advisories/new
+      about: Report vulnerabilities privately, not as public issues.
