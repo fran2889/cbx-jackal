@@ -346,6 +346,12 @@ class InstallerContractTests(unittest.TestCase):
             self.assertEqual(accepted, distinguishable, version)
 
     def test_semver_prerelease_identifiers_are_unambiguous(self):
+        """Reject ambiguous identifiers and pathological backtracking input.
+
+        The final rejected case is the ReDoS guard: repeated `--.` segments
+        create many split points for an ambiguous identifier pattern, so it
+        must reject quickly as well as reject.
+        """
         accepted = (
             "1.2.3-0",
             "1.2.3-1",
