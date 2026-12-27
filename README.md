@@ -352,7 +352,7 @@ page014.jpg: Error while decoding the JPEG image. It may be corrupt (e.g. trunca
   `fsync`'d, then `os.replace`d. A failed run leaves no output file, never a
   partial one.
 
-## The one trap worth knowing about
+## Troubleshooting
 
 libjxl sets `lossless_jpeg=1` by default for JPEG input, so passing only a
 quality flag fails outright:
