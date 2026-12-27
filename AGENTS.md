@@ -7,7 +7,6 @@ Transcodes a CBZ comic archive's JPEG pages to JPEG XL, losslessly and byte-reve
 
 ## Policy
 
-- Work directly on `main`. No feature branches, no pull requests.
 - Never add a runtime dependency to `pyproject.toml`; container handling is stdlib-only by design.
 - Never re-encode an entry that is already `.jxl` — only `.jpg`/`.jpeg` transcode. Round-tripping strips the JPEG reconstruction data and silently destroys reversibility.
 - Never write output in place; the destination is always `<name>.jxl.cbz`.
