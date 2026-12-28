@@ -904,7 +904,7 @@ class SevenZipSource(ArchiveTestCase):
         self.assertReconstructsTo(contents(out)["page001.jxl"], read_bytes(REAL_JPEG))
 
     def test_a_rar_input_is_registered_and_converts_too(self):
-        # RAR is the one container 7z reads but cannot create, so the fixture
+        # RAR is read by unrar, which cannot create archives here, so the fixture
         # is committed rather than built. book.rar holds page001.jpg,
         # page002.jpg and page003.jpg, in that order.
         # Copy so the committed fixture is never written to.

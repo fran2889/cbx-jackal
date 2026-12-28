@@ -155,7 +155,7 @@ magick --version   # ImageMagick 7.x.x
 
 ## Installing 7z
 
-A CB7, 7Z, or RAR input also needs the `7z` command from 7-Zip / p7zip. `7z` is
+A CB7 or 7Z input also needs the `7z` command from 7-Zip / p7zip. `7z` is
 **never bundled**: a system binary is used, and nothing here installs it for
 you.
 
@@ -200,6 +200,46 @@ scoop, winget, chocolatey — if it ships 7-Zip under a name you can confirm wit
 7z --help
 ```
 
+## Installing unrar
+
+A RAR or CBR input needs the `unrar` command from RARLAB UnRAR. Like `7z`,
+`unrar` is **never bundled**: a system binary is used, and nothing here installs
+it for you. `unrar` is required for RAR inputs; there is no fallback to `7z`.
+
+### Linux
+
+Your distribution's multiverse or equivalent repository provides `unrar`:
+
+```bash
+# Debian, Ubuntu
+sudo apt install unrar
+
+# Fedora
+sudo dnf install unrar
+
+# Arch
+sudo pacman -S unrar
+```
+
+### macOS
+
+```bash
+brew install unrar
+```
+
+### Windows
+
+Download UnRAR from the
+[RARLAB download page](https://www.rarlab.com/download.htm) and put `unrar.exe`
+on your `PATH`. Alternatively use whichever package manager you already have if
+it ships `unrar`.
+
+### Verify
+
+```bash
+unrar | head -n 1
+```
+
 cbx-jackal checks for `cjxl` **before opening any archive**, so a missing
 dependency is reported up front rather than discovered 150 pages into a run:
 
@@ -214,8 +254,9 @@ cjxl was not found on PATH.
 ## Install
 
 Python 3.14 or newer. No Python dependencies at all — container handling is the
-standard library, with no Python imaging libraries. A CB7, 7Z, or RAR input also
-needs the `7z` command (see [Installing 7z](#installing-7z) above).
+standard library, with no Python imaging libraries. A CB7 or 7Z input also needs
+the `7z` command (see [Installing 7z](#installing-7z) above), and a RAR input
+needs `unrar` (see [Installing unrar](#installing-unrar) above).
 
 ```bash
 pip install .
@@ -291,18 +332,18 @@ a bad archive in the middle still does not abandon the batch.
 
 ### Exit codes
 
-| Code | Meaning                                                                                                                   |
-| ---- | ------------------------------------------------------------------------------------------------------------------------- |
-| `0`  | Every JPEG page converted. Pass-through entries never affect this.                                                        |
-| `1`  | At least one JPEG page failed to convert, or an archive was unreadable.                                                   |
-| `2`  | Usage error, a missing tool (`cjxl` always, `7z` when an input needs it), or the output already exists without `--force`. |
+| Code | Meaning                                                                                                                              |
+| ---- | ------------------------------------------------------------------------------------------------------------------------------------ |
+| `0`  | Every JPEG page converted. Pass-through entries never affect this.                                                                   |
+| `1`  | At least one JPEG page failed to convert, or an archive was unreadable.                                                              |
+| `2`  | Usage error, a missing tool (`cjxl` always, `7z` or `unrar` when an input needs it), or the output already exists without `--force`. |
 
 ## Container-specific behaviour
 
 | Container                    | Behaviour                                                                                                                                       |
 | ---------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------- |
 | **CBZ, ZIP**                 | Standard library only. No external tools.                                                                                                       |
-| **CB7, 7Z, RAR**             | Uses `7z` for reading; output is always CBZ.                                                                                                    |
+| **CB7, 7Z, RAR**             | Uses `7z` for CB7/7Z and `unrar` for RAR; output is always CBZ.                                                                                 |
 | **Solid archives (7Z, CB7)** | Every entry is stored byte-exact, but the internal container layout is **not preserved** — re-inserting one member re-deflates the whole block. |
 | **Encrypted archives**       | Refused with a message naming the archive as encrypted; exit code 1; **every other input in the run still converts**.                           |
 

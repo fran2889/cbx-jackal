@@ -81,13 +81,13 @@ jobs:
             - name: Install external tools
               run: |
                   sudo apt-get update
-                  sudo apt-get install -y libjxl-tools imagemagick
+                  sudo apt-get install -y libjxl-tools imagemagick unrar
                   if apt-cache show 7zip >/dev/null 2>&1; then
                       sudo apt-get install -y 7zip
                   else
                       sudo apt-get install -y p7zip-full
                   fi
-                  for tool in cjxl djxl jxlinfo 7z magick; do
+                  for tool in cjxl djxl jxlinfo 7z magick unrar; do
                       command -v "$tool"
                   done
             # Two steps on purpose: the suite runs twice so a test failure and

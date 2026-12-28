@@ -26,8 +26,8 @@ jobs:
                   extras: test
             - name: Install external tools
               run: |
-                  brew install libjxl p7zip imagemagick
-                  for tool in cjxl djxl jxlinfo 7z magick; do
+                  brew install libjxl p7zip imagemagick unrar
+                  for tool in cjxl djxl jxlinfo 7z magick unrar; do
                       command -v "$tool"
                   done
             - run: make test PYTHON=python
