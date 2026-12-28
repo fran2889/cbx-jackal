@@ -26,7 +26,7 @@ install: ## Install the package and dev tools with uv
 	uv sync --all-extras --locked
 
 hooks: ## Install the git hooks for this repository
-	git config core.hooksPath .githooks
+	$(PYTHON) -m pre_commit install
 
 format: format-py format-md format-toml ## Format Python, Markdown, and TOML
 

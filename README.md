@@ -388,7 +388,7 @@ make test
 `make check` runs formatting, Ruff, YAML linting, docstring coverage, type
 checking, and tests. `make check-full` adds the repository checks, dependency
 audit, wheel smoke test, and coverage. `make format` applies the formatters.
-`make hooks` points Git at the repository's `.githooks/` directory.
+`make hooks` installs the pre-commit git hooks for this checkout.
 
 Set `PYTEST_ARGS` to add pytest arguments, for example
 `make test PYTEST_ARGS=-x`. The suite runs serially because some tests inspect
@@ -412,23 +412,24 @@ Types: `feat`, `fix`, `chore`, `refactor`, `docs`, `test`, `perf`, `build`,
 `bmad-build` emits from a plan's `type` frontmatter. A scope is optional:
 `feat(cli): add --dry-run`.
 
-### Enabling the check
+### Enabling the checks
 
-Commit subjects are enforced by `.githooks/commit-msg`. Point Git at it once per
-clone:
+`make hooks` installs the [`pre-commit`](https://pre-commit.com) hooks declared
+in `.pre-commit-config.yaml`:
 
-```bash
-git config core.hooksPath .githooks
-```
+- `pre-commit` runs `ruff check --fix`, `docformatter`, and `ruff format` on
+  staged Python files. A hook that rewrites a file aborts the commit; re-stage
+  and commit again.
+- `commit-msg` runs `gitlint` with the checked-in `.gitlint` configuration and
+  enforces the Conventional Commits rules above.
+- `pre-push` runs `make type-check test check-docs docstring-check`.
 
-That setting is **local Git config, so it cannot be committed** — a fresh clone
-gets the hook file but no enforcement until you run the line above. The test
-`tests/test_commit_hook.py` fails if the setting is missing, so the gap
-announces itself rather than passing quietly.
-
-Merge commits, `Revert`, and `fixup!`/`squash!` lines are exempt, as the
-Conventional Commits spec intends. `--no-verify` bypasses the hook for a single
-commit.
+`pre-commit` refuses to install while a `core.hooksPath` is set. A checkout that
+used the previous custom `.githooks` hook has a local one pointing at the
+deleted directory; clear it once with
+`git config --local --unset-all core.hooksPath` before installing. The hooks do
+not change your global Git configuration. `--no-verify` bypasses them for a
+single commit, and `SKIP=ruff-check git commit` skips one hook.
 
 ## Requirements and non-goals
 

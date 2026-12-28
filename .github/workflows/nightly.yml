@@ -30,8 +30,6 @@ jobs:
                   for tool in cjxl djxl jxlinfo 7z magick; do
                       command -v "$tool"
                   done
-            - name: Configure commit hook for tests
-              run: git config core.hooksPath .githooks
             - run: make test PYTHON=python
 
     external-doc-links:

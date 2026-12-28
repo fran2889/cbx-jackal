@@ -90,8 +90,6 @@ jobs:
                   for tool in cjxl djxl jxlinfo 7z magick; do
                       command -v "$tool"
                   done
-            - name: Configure commit hook for tests
-              run: git config core.hooksPath .githooks
             # Two steps on purpose: the suite runs twice so a test failure and
             # a coverage-floor failure are attributed to different steps.
             - name: Run tests
