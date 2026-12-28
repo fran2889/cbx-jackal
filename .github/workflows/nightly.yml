@@ -13,7 +13,8 @@ concurrency:
     cancel-in-progress: false
 
 jobs:
-    # Linux runs in ci.yml; this adds macOS.
+    # Linux runs in ci.yml; this adds macOS. Windows is skipped until the
+    # external tools (libjxl, 7z, unrar, magick) are provisioned in CI.
     test:
         runs-on: macos-latest
         timeout-minutes: 20

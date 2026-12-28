@@ -74,7 +74,8 @@ jobs:
             - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
               with:
                   persist-credentials: false
-            # macOS runs in nightly.yml.
+            # macOS runs in nightly.yml; Windows is skipped until the external
+            # tools (libjxl, 7z, unrar, magick) are provisioned in CI.
             - uses: $/.github/actions/setup
               with:
                   extras: test
