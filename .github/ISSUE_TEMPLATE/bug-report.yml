@@ -65,7 +65,9 @@ body:
       id: tool_versions
       attributes:
           label: External tool versions
-          description: The outputs of `cjxl --version` and `djxl --version`.
+          description: >-
+              The outputs of `cjxl --version` and `djxl --version`; include
+              `magick -version` or `7z` when relevant.
           placeholder: 'cjxl 0.11.1, djxl 0.11.1'
       validations:
           required: false
