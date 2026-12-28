@@ -1,0 +1,23 @@
+<!--
+Shared title and body rules: CONTRIBUTING.md, Issue and PR titles and bodies.
+
+Summary: 1-3 bullets, one behavior change each and why the old one was wrong.
+More than three, split the pull request.
+
+CI owns static checks, security, build, and tests: leave them out of the body.
+Run the check command listed in CONTRIBUTING.md locally instead.
+
+Test Plan: one box per manual check, written as the behavior to verify. Say
+where the check ran when it matters. Tick a box after that check passes; delete
+the section when no manual check applies.
+
+Add "## Breaking Changes" or "## Notes" only when needed.
+-->
+
+## Summary
+
+-
+
+## Test Plan
+
+- [ ] Manual: <behavior to verify>
