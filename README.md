@@ -439,9 +439,9 @@ the shared temporary directory.
 
 release-please turns Conventional Commit pull request titles into a draft
 release and version bump. The release workflow builds the sdist and wheel,
-checks them with Twine, and attaches both to the release. Publishing to PyPI is
-a manual workflow run against a published tag, using trusted publishing through
-the protected `pypi` environment; see
+checks them with Twine, smoke-tests the wheel, and attaches both to the release.
+Publishing to PyPI is a manual workflow run against a published tag, using
+trusted publishing through the protected `pypi` environment; see
 [docs/PYPI_PUBLISHING.md](docs/PYPI_PUBLISHING.md) for the runbook.
 
 ## Commit messages
