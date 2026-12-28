@@ -26,7 +26,7 @@ body:
           label: Steps to Reproduce
           description: >-
               Start from a fresh shell, then list each step in order, including
-              the archive shape and the flags used.
+              the archive shape.
       validations:
           required: true
     - type: textarea
