@@ -35,38 +35,37 @@ in the requested details.
 
 ## Pull request process
 
-1.  **Create a feature branch:** Name branches `type/kebab-case-slug`, 2 to 4
-    words, where `type` is a Conventional Commits type (for example `feat`,
-    `fix`, `docs`, or `test`). Match the branch prefix to the type in your PR
-    title.
+1. **Create a feature branch:** Name branches `type/kebab-case-slug`, 2 to 4
+   words, where `type` is a Conventional Commits type (for example `feat`,
+   `fix`, `docs`, or `test`). Match the branch prefix to the type in your PR
+   title.
 
-    ```bash
-    git checkout -b fix/output-name-collision
-    ```
+   ```bash
+   git checkout -b fix/output-name-collision
+   ```
 
-2.  **Conventional Commits:** We follow the
-    [Conventional Commits](https://www.conventionalcommits.org/) specification;
-    see [Commit messages](README.md#commit-messages) for the repository rule and
-    the local commit hook. Write the PR title as a Conventional Commit.
+2. **Conventional Commits:** We follow the
+   [Conventional Commits](https://www.conventionalcommits.org/) specification;
+   see [Commit messages](README.md#commit-messages) for the repository rule and
+   the local commit hook. Write the PR title as a Conventional Commit.
 
-3.  **Write tests and update docs:** Add or update tests for behavior changes.
-    Update [`README.md`](README.md) when the change affects usage, exit codes,
-    or requirements.
+3. **Write tests and update docs:** Add or update tests for behavior changes.
+   Update [`README.md`](README.md) when the change affects usage, exit codes, or
+   requirements.
 
-4.  **Run the checks:**
+4. **Run the checks:**
 
-    ```bash
-    python3 -m unittest discover -s tests -v
-    pyright
-    ```
+   ```bash
+   uv sync --all-extras --locked
+   make check
+   ```
 
-    `cjxl` and `djxl` must be on `PATH` for the full suite; without them the
-    round-trip tests skip. `pyright` is a development tool and is not installed
-    by the project.
+   `cjxl` and `djxl` must be on `PATH` for the full suite; without them the
+   round-trip tests skip. `make check-full` runs the full local CI gate.
 
-5.  **Submit your PR:** Push your branch and open a Pull Request against the
-    `main` branch. Follow the [body template](.github/PULL_REQUEST_TEMPLATE.md)
-    and its inline guidance.
+5. **Submit your PR:** Push your branch and open a Pull Request against the
+   `main` branch. Follow the [body template](.github/PULL_REQUEST_TEMPLATE.md)
+   and its inline guidance.
 
 ## License
 

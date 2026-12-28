@@ -11,13 +11,12 @@ Tests the user-facing surface for bounded downscaling:
 import os
 import sys
 import unittest
-from io import StringIO
 
 # Allow `python3 -m unittest tests.test_cli_box_flags` as well as
 # `python3 -m unittest discover -s tests`.
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 
-from cbx_jackal.cli import build_parser, _validate_box_dimension
+from cbx_jackal.cli import _validate_box_dimension, build_parser
 
 
 class FlagParsing(unittest.TestCase):
@@ -40,7 +39,9 @@ class FlagParsing(unittest.TestCase):
     def test_both_flags(self):
         """Both --max-width and --max-height can be used together."""
         parser = build_parser()
-        args = parser.parse_args(["--max-width", "1600", "--max-height", "1200", "test.cbz"])
+        args = parser.parse_args(
+            ["--max-width", "1600", "--max-height", "1200", "test.cbz"]
+        )
         self.assertEqual(1600, args.max_width)
         self.assertEqual(1200, args.max_height)
 
@@ -54,14 +55,20 @@ class FlagParsing(unittest.TestCase):
     def test_box_flags_with_other_flags(self):
         """Box flags work with other flags."""
         parser = build_parser()
-        args = parser.parse_args([
-            "--max-width", "1600",
-            "--max-height", "1200", 
-            "--quality", "90",
-            "--format", "jxl",
-            "--dry-run",
-            "test.cbz"
-        ])
+        args = parser.parse_args(
+            [
+                "--max-width",
+                "1600",
+                "--max-height",
+                "1200",
+                "--quality",
+                "90",
+                "--format",
+                "jxl",
+                "--dry-run",
+                "test.cbz",
+            ]
+        )
         self.assertEqual(1600, args.max_width)
         self.assertEqual(1200, args.max_height)
         self.assertEqual(90, args.quality)
@@ -91,13 +98,17 @@ class FlagValidation(unittest.TestCase):
         """Zero is rejected as invalid."""
         with self.assertRaises(ValueError) as context:
             _validate_box_dimension(0, "max-width")
-        self.assertIn("--max-width must be a positive integer, got 0", str(context.exception))
+        self.assertIn(
+            "--max-width must be a positive integer, got 0", str(context.exception)
+        )
 
     def test_negative_rejected(self):
         """Negative values are rejected."""
         with self.assertRaises(ValueError) as context:
             _validate_box_dimension(-100, "max-height")
-        self.assertIn("--max-height must be a positive integer, got -100", str(context.exception))
+        self.assertIn(
+            "--max-height must be a positive integer, got -100", str(context.exception)
+        )
 
 
 class PreflightIntegration(unittest.TestCase):
@@ -106,17 +117,20 @@ class PreflightIntegration(unittest.TestCase):
     def test_magick_constant_available(self):
         """MAGICK constant is available in preflight."""
         from cbx_jackal import preflight
-        self.assertTrue(hasattr(preflight, 'MAGICK'))
+
+        self.assertTrue(hasattr(preflight, "MAGICK"))
         self.assertEqual("magick", preflight.MAGICK)
 
     def test_magick_tool_registered(self):
         """magick tool is registered in TOOLS."""
         from cbx_jackal import preflight
+
         self.assertIn(preflight.MAGICK, preflight.TOOLS)
 
     def test_magick_stops_run(self):
         """magick is flag-driven but still stops the run when missing."""
         from cbx_jackal import preflight
+
         magick_tool = preflight.TOOLS[preflight.MAGICK]
         # For flag-driven tools, the stop behavior is handled at the CLI level
         # but the tool itself is marked as stopping the run
@@ -125,6 +139,7 @@ class PreflightIntegration(unittest.TestCase):
     def test_magick_guidance(self):
         """magick has install guidance."""
         from cbx_jackal import preflight
+
         magick_tool = preflight.TOOLS[preflight.MAGICK]
         self.assertIn("ImageMagick", magick_tool.guidance)
         self.assertIn("resize", magick_tool.guidance.lower())
@@ -136,6 +151,7 @@ class ConverterIntegration(unittest.TestCase):
     def test_converter_accepts_box_params(self):
         """Converter accepts max_width and max_height parameters."""
         from cbx_jackal.archive import Converter
+
         try:
             converter = Converter(
                 cjxl="cjxl",
@@ -143,7 +159,7 @@ class ConverterIntegration(unittest.TestCase):
                 strict=False,
                 page_format="jxl",
                 max_width=1600,
-                max_height=1200
+                max_height=1200,
             )
             self.assertEqual(1600, converter.max_width)
             self.assertEqual(1200, converter.max_height)
@@ -156,11 +172,9 @@ class ConverterIntegration(unittest.TestCase):
     def test_converter_accepts_magick(self):
         """Converter accepts magick parameter."""
         from cbx_jackal.archive import Converter
+
         try:
-            converter = Converter(
-                cjxl="cjxl",
-                magick="magick"
-            )
+            converter = Converter(cjxl="cjxl", magick="magick")
             self.assertEqual("magick", converter.magick)
         except Exception as e:
             # If this fails due to missing cjxl, that's expected
@@ -169,12 +183,9 @@ class ConverterIntegration(unittest.TestCase):
     def test_box_requested_false_without_bounds(self):
         """box_requested is False when no bounds are set."""
         from cbx_jackal.archive import Converter
+
         try:
-            converter = Converter(
-                cjxl="cjxl",
-                max_width=None,
-                max_height=None
-            )
+            converter = Converter(cjxl="cjxl", max_width=None, max_height=None)
             self.assertFalse(converter.box_requested)
         except Exception as e:
             self.assertIn("cjxl", str(e).lower())
@@ -182,11 +193,9 @@ class ConverterIntegration(unittest.TestCase):
     def test_box_requested_true_with_width(self):
         """box_requested is True when max_width is set."""
         from cbx_jackal.archive import Converter
+
         try:
-            converter = Converter(
-                cjxl="cjxl",
-                max_width=1600
-            )
+            converter = Converter(cjxl="cjxl", max_width=1600)
             self.assertTrue(converter.box_requested)
         except Exception as e:
             self.assertIn("cjxl", str(e).lower())
@@ -194,11 +203,9 @@ class ConverterIntegration(unittest.TestCase):
     def test_box_requested_true_with_height(self):
         """box_requested is True when max_height is set."""
         from cbx_jackal.archive import Converter
+
         try:
-            converter = Converter(
-                cjxl="cjxl",
-                max_height=1200
-            )
+            converter = Converter(cjxl="cjxl", max_height=1200)
             self.assertTrue(converter.box_requested)
         except Exception as e:
             self.assertIn("cjxl", str(e).lower())
@@ -227,5 +234,5 @@ class HelpText(unittest.TestCase):
         self.assertIn("maximum display height", help_text.lower())
 
 
-if __name__ == '__main__':
+if __name__ == "__main__":
     unittest.main()

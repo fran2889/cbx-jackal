@@ -23,9 +23,9 @@ import unittest
 # `python3 -m unittest discover -s tests`.
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 
-from cbx_jackal import geometry
-
 from helpers import FIXTURES, read_bytes
+
+from cbx_jackal import geometry
 
 # Test fixtures - we have EXIF orientation fixtures from Entry 2
 # These are the page_orient_X.jpg files with specific EXIF orientations
@@ -142,21 +142,21 @@ class SpreadDetection(unittest.TestCase):
     def test_spread_above_1_35_threshold(self):
         """A spread with aspect ratio above 1.35:1 is detected."""
         # spread_above_1.35.jpg is 2000x1300, ratio = 2000/1300 ≈ 1.538 > 1.35
-        bytes_data = read_bytes(SPREAD_ABOVE_1_35)
+        _ = read_bytes(SPREAD_ABOVE_1_35)
         is_spread = geometry.is_spread(2000, 1300)
         self.assertTrue(is_spread)
 
     def test_spread_exact_1_35_threshold(self):
         """A spread with aspect ratio exactly 1.35:1 is detected."""
         # spread_exact_1.35.jpg is 2000x1481, ratio = 2000/1481 ≈ 1.350
-        bytes_data = read_bytes(SPREAD_EXACT_1_35)
+        _ = read_bytes(SPREAD_EXACT_1_35)
         is_spread = geometry.is_spread(2000, 1481)
         self.assertTrue(is_spread)
 
     def test_spread_below_1_35_threshold(self):
         """A non-spread with aspect ratio below 1.35:1 is not detected."""
         # spread_below_1.35.jpg is 2000x1500, ratio = 2000/1500 ≈ 1.333 < 1.35
-        bytes_data = read_bytes(SPREAD_BELOW_1_35)
+        _ = read_bytes(SPREAD_BELOW_1_35)
         is_spread = geometry.is_spread(2000, 1500)
         self.assertFalse(is_spread)
 
@@ -164,15 +164,15 @@ class SpreadDetection(unittest.TestCase):
         """Direct aspect ratio testing for spread detection."""
         # 1.35:1 exactly
         self.assertTrue(geometry.is_spread(1350, 1000))
-        
+
         # Above 1.35:1
         self.assertTrue(geometry.is_spread(1400, 1000))  # 1.4:1
         self.assertTrue(geometry.is_spread(2480, 1500))  # ~1.65:1
-        
+
         # Below 1.35:1
         self.assertFalse(geometry.is_spread(1300, 1000))  # 1.3:1
-        self.assertFalse(geometry.is_spread(800, 600))   # ~1.33:1
-        
+        self.assertFalse(geometry.is_spread(800, 600))  # ~1.33:1
+
         # Edge case: zero height
         self.assertFalse(geometry.is_spread(100, 0))
 
@@ -207,24 +207,34 @@ class DownscalingNeed(unittest.TestCase):
 
     def test_fits_both_no_downscale(self):
         """A page that fits both bounds is not downscaled."""
-        self.assertFalse(geometry.needs_downscale(1600, 1200, max_width=1600, max_height=1600))
+        self.assertFalse(
+            geometry.needs_downscale(1600, 1200, max_width=1600, max_height=1600)
+        )
 
     def test_exceeds_width_fits_height_needs_downscale(self):
         """A page that exceeds width but fits height needs downscaling."""
-        self.assertTrue(geometry.needs_downscale(1800, 1200, max_width=1600, max_height=1600))
+        self.assertTrue(
+            geometry.needs_downscale(1800, 1200, max_width=1600, max_height=1600)
+        )
 
     def test_fits_width_exceeds_height_needs_downscale(self):
         """A page that fits width but exceeds height needs downscaling."""
-        self.assertTrue(geometry.needs_downscale(1200, 1800, max_width=1600, max_height=1600))
+        self.assertTrue(
+            geometry.needs_downscale(1200, 1800, max_width=1600, max_height=1600)
+        )
 
     def test_exceeds_both_needs_downscale(self):
         """A page that exceeds both bounds needs downscaling."""
-        self.assertTrue(geometry.needs_downscale(1800, 1800, max_width=1600, max_height=1600))
+        self.assertTrue(
+            geometry.needs_downscale(1800, 1800, max_width=1600, max_height=1600)
+        )
 
     def test_page_not_enlarged(self):
         """A page that already fits is not enlarged, even with bounds."""
         # This is the key property: no page is ever enlarged
-        self.assertFalse(geometry.needs_downscale(800, 600, max_width=1600, max_height=1200))
+        self.assertFalse(
+            geometry.needs_downscale(800, 600, max_width=1600, max_height=1200)
+        )
 
 
 class PageGeometryIntegration(unittest.TestCase):
@@ -235,10 +245,12 @@ class PageGeometryIntegration(unittest.TestCase):
         bytes_data = read_bytes(PAGE001_JPEG)
         # page001.jpg dimensions: 600x900 from make_fixtures.py
         width, height = 600, 900
-        
-        page_geom = geometry.compute_page_geometry(bytes_data, width, height, max_width=1600)
+
+        page_geom = geometry.compute_page_geometry(
+            bytes_data, width, height, max_width=1600
+        )
         assert page_geom is not None
-        
+
         # Should have computed display dimensions
         self.assertEqual(width, page_geom.original_width)
         self.assertEqual(height, page_geom.original_height)
@@ -252,10 +264,12 @@ class PageGeometryIntegration(unittest.TestCase):
         bytes_data = read_bytes(ORIENT_6_JPEG)
         # page_orient_6.jpg: base 2000x3000, orientation 6 (rotated 90° CW)
         width, height = 2000, 3000
-        
-        page_geom = geometry.compute_page_geometry(bytes_data, width, height, max_width=1600)
+
+        page_geom = geometry.compute_page_geometry(
+            bytes_data, width, height, max_width=1600
+        )
         assert page_geom is not None
-        
+
         # For orientation 6, display dimensions should be swapped
         # Original: 2000x3000, Display: 3000x2000
         self.assertEqual(2000, page_geom.original_width)
@@ -271,11 +285,13 @@ class PageGeometryIntegration(unittest.TestCase):
         bytes_data = read_bytes(SPREAD_ABOVE_1_35)
         # spread_above_1.35.jpg: 2000x1300, ratio ≈ 1.538 > 1.35
         width, height = 2000, 1300
-        
+
         # With a large max_width, a spread should still be detected as spread
-        page_geom = geometry.compute_page_geometry(bytes_data, width, height, max_width=10000)
+        page_geom = geometry.compute_page_geometry(
+            bytes_data, width, height, max_width=10000
+        )
         assert page_geom is not None
-        
+
         # Spread pages should be marked as spread
         self.assertTrue(page_geom.is_spread)
         # But with wide max_width, it doesn't need downscale
@@ -298,8 +314,8 @@ class ConstantsAndEdgeCases(unittest.TestCase):
         """Zero height is handled without division errors."""
         # These should not raise exceptions
         dims = geometry.DisplayDimensions(100, 0)
-        self.assertEqual(float('inf'), dims.aspect_ratio)
-        
+        self.assertEqual(float("inf"), dims.aspect_ratio)
+
         self.assertFalse(geometry.is_spread(100, 0))
         # With zero height and width > max_width, it technically needs downscale
         # This is a degenerate case that shouldn't happen in practice
@@ -307,13 +323,13 @@ class ConstantsAndEdgeCases(unittest.TestCase):
 
     def test_empty_bytes_handling(self):
         """Empty bytes are handled gracefully."""
-        orientation = geometry.read_exif_orientation(b'')
+        orientation = geometry.read_exif_orientation(b"")
         self.assertIsNone(orientation)
-        
-        display_dims = geometry.get_display_dimensions(b'', 100, 200)
+
+        display_dims = geometry.get_display_dimensions(b"", 100, 200)
         self.assertEqual(100, display_dims.width)
         self.assertEqual(200, display_dims.height)
 
 
-if __name__ == '__main__':
+if __name__ == "__main__":
     unittest.main()

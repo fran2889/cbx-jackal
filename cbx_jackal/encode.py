@@ -56,6 +56,7 @@ class EncodeResult:
 
     @property
     def size(self) -> int:
+        """Return the encoded payload size in bytes, or zero on failure."""
         return len(self.data) if self.data is not None else 0
 
 
@@ -79,9 +80,9 @@ def build_command(
     """The `cjxl` argv for one page.
 
     Lossless passes only `--lossless_jpeg=1`. Lossy passes **both**
-    `--quality=N` and `--lossless_jpeg=0`; dropping the second flag makes
-    every lossy run fail. Every flag is written in libjxl's long form, which
-    `cjxl` spells as `--name=value`.
+    `--quality=N` and `--lossless_jpeg=0`; dropping the second flag makes every
+    lossy run fail. Every flag is written in libjxl's long form, which `cjxl`
+    spells as `--name=value`.
     """
     if is_lossless(quality):
         return [cjxl, "--lossless_jpeg=1", input_path, output_path]
@@ -89,7 +90,7 @@ def build_command(
 
 
 def _meaningful_lines(stderr: str) -> list[str]:
-    """stderr lines with banner and progress chatter removed.
+    """Stderr lines with banner and progress chatter removed.
 
     libjxl puts its human-readable summary near the end, after the internal
     `JXL_FAILURE` lines, so the tail is the informative end.
@@ -131,8 +132,8 @@ def describe_failure(stderr: str, returncode: int) -> str:
     """One-line explanation for a non-zero `cjxl` exit.
 
     Kept verbatim from `stderr` apart from dropping the banner and preferring
-    libjxl's owner-facing line over its internal traces, and summarised as
-    `cjxl exited N (reason)` so the exit code stays visible in the report.
+    libjxl's owner-facing line over its internal traces, and summarised as `cjxl
+    exited N (reason)` so the exit code stays visible in the report.
     """
     lines = _meaningful_lines(stderr)
     reason = _best_line(lines)

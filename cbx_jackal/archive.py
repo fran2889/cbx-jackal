@@ -3,11 +3,11 @@
 """Read a CBZ in stored order, transcode its JPEG pages, write a new CBZ.
 
 Ordering is a correctness property, not cosmetics. Entries are iterated in the
-source's stored order verbatim -- no natural sort, no renumbering, no repair
-of archives whose ordering is already wrong. Readers own the sort; this tool never
-silently reorders a book. Because nothing is renumbered, a page that fails and is
-copied through stays at its original index, so the book gets a hole rather than a
-misnumbering.
+source's stored order verbatim -- no natural sort, no renumbering, no repair of
+archives whose ordering is already wrong. Readers own the sort; this tool never
+silently reorders a book. Because nothing is renumbered, a page that fails and
+is copied through stays at its original index, so the book gets a hole rather
+than a misnumbering.
 
 Every entry written out is ZIP_STORED. JXL is already entropy-coded, so deflate
 measured under 1% gain while costing real CPU on every page.
@@ -25,13 +25,15 @@ from typing import Callable, Protocol
 
 from . import encode, preflight
 from .discover import DEFAULT_FORMAT, output_suffix
+from .geometry import compute_page_geometry, get_jpeg_dimensions
 from .report import CONVERTED, NOT_CONVERTED, PASSED_THROUGH, EntryOutcome, Report
-from .geometry import compute_page_geometry, get_jpeg_dimensions, PageGeometry
-from .resize import resize_page, ResizeResult
 from .report_downscale import (
-    PIXELS, ExtendedEntryOutcome, DownscaledInfo, SpreadInfo, DownscaleReport, 
-    format_per_page_lines, format_run_level_mode
+    PIXELS,
+    DownscaledInfo,
+    ExtendedEntryOutcome,
+    SpreadInfo,
 )
+from .resize import resize_page
 
 #: Extensions whose entries are handed to `cjxl`. Case-insensitive: comic
 #: archives are full of `.JPG` and `.JPEG`.
@@ -53,13 +55,15 @@ CHUNK = 1 << 20
 
 
 class ArchiveError(Exception):
-    """The run could not proceed. Raised before any output is published.
+    """The run could not proceed.
 
-    `report` carries whatever was learned before the abort, so the CLI can still
-    name the pages that failed instead of printing only the abort reason.
+    Raised before any output is published.     `report` carries whatever was
+    learned before the abort, so the CLI can still     name the pages that
+    failed instead of printing only the abort reason.
     """
 
     def __init__(self, message: str, report: Report | None = None):
+        """Record the abort message and any partial report."""
         super().__init__(message)
         self.report = report
 
@@ -111,19 +115,20 @@ def classify(name: str) -> OutputPlan:
 
 
 def destination_for(path: str, page_format: str = DEFAULT_FORMAT) -> str:
-    """`<name>.<format>.cbz` beside the input. Never in-place.
+    """`<name>.<format>.cbz` beside the input.
 
-    The suffix comes from `discover.output_suffix`, the single place it is
-    declared, because this function and the directory scan's skip of this tool's
-    own output have to agree. Two literals would drift: name the format segment
-    in one place only and a rescan would skip one output while this wrote
-    another, so an already-converted book would come back as a second
-    generation -- the very `a.jxl.jxl.cbz` the skip exists to prevent.
+    Never in-place.
+        The suffix comes from `discover.output_suffix`, the single place it is
+        declared, because this function and the directory scan's skip of this tool's
+        own output have to agree. Two literals would drift: name the format segment
+        in one place only and a rescan would skip one output while this wrote
+        another, so an already-converted book would come back as a second
+        generation -- the very `a.jxl.jxl.cbz` the skip exists to prevent.
 
-    `page_format` is defaulted rather than required: `--format jxl` has to be
-    the run without the flag, byte for byte, and a required parameter cannot be
-    that. A format outside `discover.PAGE_FORMATS` raises `ValueError` rather
-    than producing a name the scan would re-ingest.
+        `page_format` is defaulted rather than required: `--format jxl` has to be
+        the run without the flag, byte for byte, and a required parameter cannot be
+        that. A format outside `discover.PAGE_FORMATS` raises `ValueError` rather
+        than producing a name the scan would re-ingest.
     """
     directory = os.path.dirname(os.path.abspath(path))
     stem = os.path.basename(path)
@@ -203,33 +208,42 @@ DEFAULT_ENTRY_TEMPLATE = EntryTemplate(date_time=(1980, 1, 1, 0, 0, 0))
 class EntrySource(Protocol):
     """What any container must offer to be converted.
 
-    Three things, no more: entry names in the order the source stores them,
-    the bytes of one named entry, and an optional per-entry output template.
-    The order is *supplied* -- a reader that staged its extraction to a
-    directory and then walked it would return filesystem order, and the entry
-    count and order guarantee would be unenforceable. A read that fails raises
-    `ArchiveError` naming that entry. `template_for` returning `None` means
-    the source has no notion of metadata and the documented default applies.
+    Three things, no more: entry names in the order the source stores them, the
+    bytes of one named entry, and an optional per-entry output template. The
+    order is *supplied* -- a reader that staged its extraction to a directory
+    and then walked it would return filesystem order, and the entry count and
+    order guarantee would be unenforceable. A read that fails raises
+    `ArchiveError` naming that entry. `template_for` returning `None` means the
+    source has no notion of metadata and the documented default applies.
 
     A reader creates regular files only, if it touches the filesystem at all,
-    inside a directory the tool owns, and cleans up on every exit path the
-    way `encode.run` does. An entry that is a link or a device is refused
-    rather than materialised.
+    inside a directory the tool owns, and cleans up on every exit path the way
+    `encode.run` does. An entry that is a link or a device is refused rather
+    than materialised.
     """
 
-    def names_in_order(self) -> list[str]: ...
+    def names_in_order(self) -> list[str]:
+        """Return the source entry names in the order the archive stores them."""
+        ...
 
-    def read(self, name: str) -> bytes: ...
+    def read(self, name: str) -> bytes:
+        """Read and return the full bytes of one archive entry."""
+        ...
 
-    def template_for(self, name: str) -> EntryTemplate | None: ...
+    def template_for(self, name: str) -> EntryTemplate | None:
+        """Return the metadata template to carry to the output, if any."""
+        ...
 
-    def close(self) -> None: ...
+    def close(self) -> None:
+        """Release any resources or staging directories owned by the source."""
+        ...
 
 
 class ZipSource:
     """The ZIP reader: stored order, bytes by name, metadata from `ZipInfo`."""
 
     def __init__(self, path: str) -> None:
+        """Open the ZIP archive at ``path`` for reading."""
         try:
             self._zip = zipfile.ZipFile(path, "r")
         except (zipfile.BadZipFile, OSError) as exc:
@@ -280,6 +294,7 @@ class ZipSource:
         )
 
     def close(self) -> None:
+        """Close the underlying ZIP file."""
         self._zip.close()
 
     def _info(self, name: str) -> zipfile.ZipInfo:
@@ -448,17 +463,21 @@ def _parse_unrar_listing(text: str) -> list[_UnrarEntry]:
     Unrar output is a simple table with columns: Attributes, Size, Date, Time, Name
     """
     entries: list[_UnrarEntry] = []
-    
+
     lines = text.splitlines()
     in_table = False
-    
+
     for line in lines:
         line = line.rstrip()
-        
+
         # Skip header lines and separators
         if not line.strip():
             continue
-        if line.startswith("UNRAR") or line.startswith("Archive:") or line.startswith("Details:"):
+        if (
+            line.startswith("UNRAR")
+            or line.startswith("Archive:")
+            or line.startswith("Details:")
+        ):
             continue
         if line.strip().startswith("--------"):
             # Separator line - if we see this after header, we're in the table
@@ -467,49 +486,64 @@ def _parse_unrar_listing(text: str) -> list[_UnrarEntry]:
         if "total" in line.lower():
             # End of table
             continue
-        
+
         # Check if this is the header line
         if "Name" in line and ("Attributes" in line or "Size" in line):
             in_table = True
             continue
-        
+
         # If we're in the table, parse the line
         if in_table and line.strip():
             # Skip lines that look like totals (mostly spaces and numbers)
             stripped = line.strip()
             if all(c in " 0123456789" for c in stripped):
                 continue
-            
+
             # Unrar table format: Attributes Size Date Time Name
             parts = line.split()
-            
+
             if len(parts) >= 5:
                 # We need: attributes, size, date, time, name
                 name = parts[-1]
-                if name and name not in ("Name", "Size", "Date", "Time", "Attributes") and not name.isdigit():
+                if (
+                    name
+                    and name not in ("Name", "Size", "Date", "Time", "Attributes")
+                    and not name.isdigit()
+                ):
                     # Try to parse the metadata from the first parts
                     attributes = parts[0]
                     size_str = parts[1]
                     date_part = parts[2]
                     time_part = parts[3]
-                    entries.append(_unrar_entry_from_parts(name, attributes, size_str, f"{date_part} {time_part}"))
+                    entries.append(
+                        _unrar_entry_from_parts(
+                            name, attributes, size_str, f"{date_part} {time_part}"
+                        )
+                    )
             elif len(parts) >= 1:
                 # Fallback: last token might be the filename
                 name = parts[-1]
-                if name and name not in ("Name", "Size", "Date", "Time", "Attributes") and not name.isdigit():
+                if (
+                    name
+                    and name not in ("Name", "Size", "Date", "Time", "Attributes")
+                    and not name.isdigit()
+                ):
                     entries.append(_unrar_entry_from_parts(name, "", "", ""))
-    
+
     return entries
 
 
-def _unrar_entry_from_parts(name: str, attributes: str, size_str: str, date_time_str: str) -> _UnrarEntry:
+def _unrar_entry_from_parts(
+    name: str, attributes: str, size_str: str, date_time_str: str
+) -> _UnrarEntry:
     """Create UnrarEntry from parsed unrar table parts."""
     is_directory = name.endswith("/") or name.endswith("\\")
-    
+
     # Parse date/time
     date_time = None
     try:
         from datetime import datetime
+
         # Try common formats: "2026-10-08 21:19"
         if date_time_str:
             for fmt in ("%Y-%m-%d %H:%M", "%Y-%m-%d %H:%M:%S"):
@@ -519,23 +553,23 @@ def _unrar_entry_from_parts(name: str, attributes: str, size_str: str, date_time
                     break
                 except ValueError:
                     continue
-    except (ValueError, ImportError):
+    except ValueError, ImportError:
         pass
-    
+
     # Parse mode from attributes (e.g., "-rw-rw-r--")
     mode = None
     if attributes:
         mode = _parse_mode(attributes)
-    
+
     # Check for encrypted flag - unrar shows this differently
     encrypted = False
-    
+
     return _UnrarEntry(
         name=name,
         is_directory=is_directory,
         date_time=date_time,
         mode=mode,
-        encrypted=encrypted
+        encrypted=encrypted,
     )
 
 
@@ -557,7 +591,9 @@ def _run_sevenzip(arguments: list[str], path: str) -> subprocess.CompletedProces
     """
     sevenzip = shutil.which(preflight.SEVENZIP)
     if sevenzip is None:
-        raise ArchiveError(f"cannot read {path}: {preflight.SEVENZIP} was not found on PATH")
+        raise ArchiveError(
+            f"cannot read {path}: {preflight.SEVENZIP} was not found on PATH"
+        )
     try:
         return subprocess.run(
             [sevenzip, *arguments],
@@ -586,7 +622,9 @@ def _run_unrar(arguments: list[str], path: str) -> subprocess.CompletedProcess:
     """
     unrar = shutil.which(preflight.UNRAR)
     if unrar is None:
-        raise ArchiveError(f"cannot read {path}: {preflight.UNRAR} was not found on PATH")
+        raise ArchiveError(
+            f"cannot read {path}: {preflight.UNRAR} was not found on PATH"
+        )
     try:
         return subprocess.run(
             [unrar, *arguments],
@@ -609,6 +647,7 @@ class SevenZipSource:
     """
 
     def __init__(self, path: str) -> None:
+        """List and extract the 7z/CB7 archive at ``path`` into a temp directory."""
         self._workdir = tempfile.mkdtemp(prefix=SEVENZIP_WORKDIR_PREFIX)
         try:
             # l = list contents, -slt = show technical information for that listing.
@@ -730,19 +769,18 @@ class UnrarSource:
     so a link or device entry is refused before `unrar x` could materialise it.
     Extraction is one `unrar x` into a temp directory this reader owns; `close`
     removes it on every exit path `Converter.convert` takes.
-    
+
     Note: There is no fallback to 7z for RAR/CBR files - unrar is always required.
     """
 
     def __init__(self, path: str) -> None:
+        """List and extract the RAR/CBR archive at ``path`` into a temp directory."""
         self._workdir = tempfile.mkdtemp(prefix=UNRAR_WORKDIR_PREFIX)
         try:
             # l = list contents, same command letter 7z uses.
             listing = _run_unrar(["l", path], path)
             if listing.returncode != 0:
-                raise ArchiveError(
-                    f"cannot read {path}: {_unrar_diagnostic(listing)}"
-                )
+                raise ArchiveError(f"cannot read {path}: {_unrar_diagnostic(listing)}")
             self._entries = _parse_unrar_listing(
                 listing.stdout.decode("utf-8", "replace")
             )
@@ -780,9 +818,7 @@ class UnrarSource:
         # x = extract with full paths, -y = assume Yes on all queries.
         extraction = _run_unrar(["x", "-y", path, self._workdir], path)
         if extraction.returncode != 0:
-            raise ArchiveError(
-                f"cannot read {path}: {_unrar_diagnostic(extraction)}"
-            )
+            raise ArchiveError(f"cannot read {path}: {_unrar_diagnostic(extraction)}")
 
     def names_in_order(self) -> list[str]:
         """Source entries in `unrar l`'s order, verbatim."""
@@ -821,9 +857,11 @@ class UnrarSource:
         shutil.rmtree(self._workdir, ignore_errors=True)
 
     def __enter__(self) -> "UnrarSource":
+        """Return this source for use as a context manager."""
         return self
 
     def __exit__(self, *_: object) -> None:
+        """Close the staging directory when leaving the context."""
         self.close()
 
 
@@ -898,7 +936,9 @@ def _zip_date_time(date_time: tuple) -> tuple:
 
 def _stored_info(plan: OutputPlan, template: EntryTemplate) -> zipfile.ZipInfo:
     """A fresh ZipInfo for the output, preserving name, timestamp and attrs."""
-    info = zipfile.ZipInfo(plan.output_name, date_time=_zip_date_time(template.date_time))
+    info = zipfile.ZipInfo(
+        plan.output_name, date_time=_zip_date_time(template.date_time)
+    )
     info.compress_type = zipfile.ZIP_STORED
     info.external_attr = template.external_attr
     info.internal_attr = template.internal_attr
@@ -912,8 +952,8 @@ class Converter:
 
     `strict` promotes a page-level `cjxl` failure into a fatal error: no output
     file is published at all. Without it, a failed page is copied through under
-    its original name so the archive stays complete, and the exit code is
-    non-zero.
+    its original name so the archive stays complete, and the exit code is non-
+    zero.
 
     `page_format` is the segment between the stem and the container in every
     output name, and nothing else: the bytes written are the same either way
@@ -930,6 +970,7 @@ class Converter:
         max_height: int | None = None,
         magick: str | None = None,
     ):
+        """Configure a converter using the resolved external tool paths."""
         if not cjxl:
             raise ArchiveError("cjxl path is required; run the preflight first")
         self.cjxl = cjxl
@@ -951,8 +992,8 @@ class Converter:
         """Convert `path`, publishing `<name>.<format>.cbz` atomically.
 
         Returns a `Report`. Raises `ArchiveError` only when no output could be
-        produced at all; the exception carries the partial `report` so the caller
-        can still name the pages that failed.
+        produced at all; the exception carries the partial `report` so the
+        caller can still name the pages that failed.
         """
         destination = destination_for(path, self.page_format)
         report = Report(source=path, destination=destination)
@@ -1043,9 +1084,9 @@ class Converter:
     def _open_temp(self, destination: str):
         """Temp file in the destination directory, so os.replace is atomic.
 
-        Returns `(temp_path, handle, target)`. The handle is returned rather than
-        dropped because `ZipFile` will not close a file object it did not open,
-        and an unflushed buffer would be fsynced as-is.
+        Returns `(temp_path, handle, target)`. The handle is returned rather
+        than dropped because `ZipFile` will not close a file object it did not
+        open, and an unflushed buffer would be fsynced as-is.
         """
         directory = os.path.dirname(destination) or "."
         handle = tempfile.NamedTemporaryFile(
@@ -1069,7 +1110,7 @@ class Converter:
         return temp_path, handle, target
 
     def _publish(self, temp_path: str, destination: str) -> None:
-        """fsync the bytes, then rename onto the destination."""
+        """Fsync the bytes, then rename onto the destination."""
         # NamedTemporaryFile creates 0600. The output is an ordinary user file,
         # so give it the permissions a normal create would have produced rather
         # than a private mode the owner never asked for.
@@ -1137,24 +1178,24 @@ class Converter:
         downscaled_info = None
         spread_info = None
         recoverability = None
-        
+
         if self.box_requested and self.magick:
             # Extract dimensions from JPEG
             jpeg_dims = get_jpeg_dimensions(data)
             if jpeg_dims is not None:
                 jpeg_width, jpeg_height = jpeg_dims
-                
+
                 # Compute page geometry including EXIF orientation and spread detection
                 page_geometry = compute_page_geometry(
                     data, jpeg_width, jpeg_height, self.max_width, self.max_height
                 )
-                
+
                 if page_geometry is not None:
                     if page_geometry.is_spread:
                         # Spread pages are exempt from downscaling
                         spread_info = SpreadInfo(
                             display_width=page_geometry.display_width,
-                            display_height=page_geometry.display_height
+                            display_height=page_geometry.display_height,
                         )
                         recoverability = PIXELS  # Spreads keep original pixels
                     elif page_geometry.needs_downscale:
@@ -1166,16 +1207,16 @@ class Converter:
                             jpeg_height,
                             self.max_width,
                             self.max_height,
-                            quality=self.quality
+                            quality=self.quality,
                         )
-                        
+
                         if resize_result.ok and resize_result.data is not None:
                             processed_data = resize_result.data
                             downscaled_info = DownscaledInfo(
                                 original_width=resize_result.original_width,
                                 original_height=resize_result.original_height,
                                 target_width=resize_result.target_width,
-                                target_height=resize_result.target_height
+                                target_height=resize_result.target_height,
                             )
                             # JPEG intermediate means pixels are recoverable but source JPEG is not
                             recoverability = PIXELS
@@ -1211,7 +1252,7 @@ class Converter:
             return
 
         target.writestr(_stored_info(plan, template), result.data)
-        
+
         # Create extended outcome for reporting if this is a JPEG with downscaling/spread info
         if downscaled_info is not None or spread_info is not None:
             extended_outcome = ExtendedEntryOutcome(
@@ -1221,7 +1262,7 @@ class Converter:
                 output_size=result.size,
                 downscaled=downscaled_info,
                 spread=spread_info,
-                recoverability=recoverability
+                recoverability=recoverability,
             )
             # Add to a separate tracking or extend the existing report
             # For now, we'll use the regular EntryOutcome and handle extended reporting separately
@@ -1233,9 +1274,9 @@ class Converter:
                     output_size=result.size,
                 )
             )
-            
+
             # Store extended info for later reporting
-            if not hasattr(report, '_extended_outcomes'):
+            if not hasattr(report, "_extended_outcomes"):
                 report._extended_outcomes = []
             report._extended_outcomes.append(extended_outcome)
         else:
@@ -1303,24 +1344,24 @@ class Converter:
         downscaled_info = None
         spread_info = None
         recoverability = None
-        
+
         if self.box_requested and self.magick:
             # Extract dimensions from JPEG
             jpeg_dims = get_jpeg_dimensions(data)
             if jpeg_dims is not None:
                 jpeg_width, jpeg_height = jpeg_dims
-                
+
                 # Compute page geometry including EXIF orientation and spread detection
                 page_geometry = compute_page_geometry(
                     data, jpeg_width, jpeg_height, self.max_width, self.max_height
                 )
-                
+
                 if page_geometry is not None:
                     if page_geometry.is_spread:
                         # Spread pages are exempt from downscaling
                         spread_info = SpreadInfo(
                             display_width=page_geometry.display_width,
-                            display_height=page_geometry.display_height
+                            display_height=page_geometry.display_height,
                         )
                         recoverability = PIXELS  # Spreads keep original pixels
                     elif page_geometry.needs_downscale:
@@ -1332,16 +1373,16 @@ class Converter:
                             jpeg_height,
                             self.max_width,
                             self.max_height,
-                            quality=self.quality
+                            quality=self.quality,
                         )
-                        
+
                         if resize_result.ok and resize_result.data is not None:
                             processed_data = resize_result.data
                             downscaled_info = DownscaledInfo(
                                 original_width=resize_result.original_width,
                                 original_height=resize_result.original_height,
                                 target_width=resize_result.target_width,
-                                target_height=resize_result.target_height
+                                target_height=resize_result.target_height,
                             )
                             # JPEG intermediate means pixels are recoverable but source JPEG is not
                             recoverability = PIXELS
@@ -1356,7 +1397,7 @@ class Converter:
             suffix=os.path.splitext(plan.name)[1],
             quality=encode_quality,
         )
-        
+
         if result.ok:
             # Store extended info for later reporting if this is a downscaled or spread page
             if downscaled_info is not None or spread_info is not None:
@@ -1367,13 +1408,13 @@ class Converter:
                     output_size=result.size,
                     downscaled=downscaled_info,
                     spread=spread_info,
-                    recoverability=recoverability
+                    recoverability=recoverability,
                 )
                 # Store extended info for later reporting
-                if not hasattr(report, '_extended_outcomes'):
+                if not hasattr(report, "_extended_outcomes"):
                     report._extended_outcomes = []
                 report._extended_outcomes.append(extended_outcome)
-            
+
             report.add(
                 EntryOutcome(
                     name=plan.output_name,
@@ -1394,10 +1435,10 @@ class Converter:
                 output_size=size,
                 downscaled=downscaled_info,
                 spread=spread_info,
-                recoverability=recoverability
+                recoverability=recoverability,
             )
             # Store extended info for later reporting
-            if not hasattr(report, '_extended_outcomes'):
+            if not hasattr(report, "_extended_outcomes"):
                 report._extended_outcomes = []
             report._extended_outcomes.append(extended_outcome)
 

@@ -20,7 +20,7 @@ from dataclasses import dataclass, field
 from typing import TYPE_CHECKING
 
 if TYPE_CHECKING:
-    from .report_downscale import ExtendedEntryOutcome
+    pass
 
 CONVERTED = "converted"
 PASSED_THROUGH = "passed through"
@@ -40,6 +40,7 @@ class EntryOutcome:
 
     @property
     def failed(self) -> bool:
+        """Return whether this entry is a JPEG page that failed conversion."""
         return self.classification == NOT_CONVERTED
 
 
@@ -61,30 +62,37 @@ class Report:
     _extended_outcomes: list = field(default_factory=list)
 
     def add(self, outcome: EntryOutcome) -> EntryOutcome:
+        """Append one entry outcome and return it."""
         self.outcomes.append(outcome)
         return outcome
 
     def count(self, classification: str) -> int:
+        """Count entries with the given classification."""
         return sum(1 for o in self.outcomes if o.classification == classification)
 
     @property
     def converted(self) -> int:
+        """Return the number of successfully converted JPEG pages."""
         return self.count(CONVERTED)
 
     @property
     def passed_through(self) -> int:
+        """Return the number of entries copied through unchanged."""
         return self.count(PASSED_THROUGH)
 
     @property
     def not_converted(self) -> int:
+        """Return the number of JPEG pages that failed conversion."""
         return self.count(NOT_CONVERTED)
 
     @property
     def total(self) -> int:
+        """Return the total number of reported entries."""
         return len(self.outcomes)
 
     @property
     def failures(self) -> list[EntryOutcome]:
+        """Return the failed JPEG entry outcomes."""
         return [o for o in self.outcomes if o.failed]
 
     @property
@@ -98,13 +106,16 @@ class Report:
 
     @property
     def source_bytes(self) -> int:
+        """Return the summed source payload size in bytes."""
         return sum(o.source_size for o in self.outcomes)
 
     @property
     def output_bytes(self) -> int:
+        """Return the summed output payload size in bytes."""
         return sum(o.output_size for o in self.outcomes)
 
     def summary(self) -> str:
+        """Render the one-line conversion counts summary."""
         return (
             f"{self.converted}/{self.total} converted, "
             f"{self.passed_through} passed through, "
@@ -112,6 +123,7 @@ class Report:
         )
 
     def failure_lines(self) -> list[str]:
+        """Render one diagnostic line per failed entry and abort reason."""
         lines = []
         for outcome in self.failures:
             reason = outcome.reason or "cjxl failed"
@@ -134,10 +146,10 @@ class Report:
         Entry payload bytes are not the file's size: ZIP framing, the central
         directory, and whatever compression the *source* used all sit outside
         them. Summing payloads could claim a 43% saving on a deflated archive
-        whose published file was 5% smaller, or hide an archive that grew. So the
-        published figure is `os.path.getsize` of the file actually written, and
-        the fallback for a dry run -- where no file exists -- says so rather than
-        quietly passing an estimate off as a measurement.
+        whose published file was 5% smaller, or hide an archive that grew. So
+        the published figure is `os.path.getsize` of the file actually written,
+        and the fallback for a dry run -- where no file exists -- says so rather
+        than quietly passing an estimate off as a measurement.
         """
         if self.source_size_bytes is None:
             return None
@@ -155,9 +167,9 @@ class Report:
     def render(self, quality: int | None = None, dry_run: bool = False) -> str:
         """Full human-facing report: mode, per-failure lines, summary, sizes."""
         from .report_downscale import format_per_page_lines, format_run_level_mode
-        
+
         lines = [f"{self.source} -> {self.destination}"]
-        
+
         # Use extended mode formatting if we have downscaling/spread info
         if self._extended_outcomes:
             # Lossy if any page was actually resized, whatever --quality said.
@@ -168,17 +180,20 @@ class Report:
                 mode = "lossless (JPEG bytes recoverable with djxl)"
             else:
                 mode = f"lossy, quality {quality} (JPEG bytes NOT recoverable)"
-            mode_line = f"mode: {mode}{' [dry run, nothing written]' if dry_run else ''}"
-        
+            mode_line = (
+                f"mode: {mode}{' [dry run, nothing written]' if dry_run else ''}"
+            )
+
         lines.append(mode_line)
         lines.extend(self.failure_lines())
-        
+
         # Add per-page lines for downscaled and spread pages
         if self._extended_outcomes:
             from .report_downscale import format_per_page_lines
+
             per_page_lines = format_per_page_lines(self._extended_outcomes)
             lines.extend(per_page_lines)
-        
+
         lines.append(self.summary())
         size_line = self.size_line()
         if size_line:

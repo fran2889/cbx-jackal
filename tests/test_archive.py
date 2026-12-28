@@ -5,31 +5,20 @@
 One test class or method per row, so a failure names the row that broke.
 """
 
-import glob
 import io
 import os
 import shutil
 import subprocess
 import sys
-import tempfile
 import unicodedata
 import unittest
+import warnings
 import zipfile
 
 # Allow `python3 -m unittest tests.test_archive` as well as
 # `python3 -m unittest discover -s tests`: the latter puts this directory on
 # sys.path, the former does not.
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-
-from cbx_jackal import archive, cli, discover, encode, preflight  # noqa: E402
-from cbx_jackal.archive import (
-    ArchiveError,
-    Converter,
-    OutputExistsError,
-    build_plan,
-    classify,
-    destination_for,
-)
 
 from helpers import (  # noqa: E402
     COMIC_INFO,
@@ -53,6 +42,16 @@ from helpers import (  # noqa: E402
     sevenzip_entry_names,
     sevenzip_listing,
     solid_cb7,
+)
+
+from cbx_jackal import archive, cli, discover, encode, preflight  # noqa: E402
+from cbx_jackal.archive import (
+    ArchiveError,
+    Converter,
+    OutputExistsError,
+    build_plan,
+    classify,
+    destination_for,
 )
 
 
@@ -112,9 +111,7 @@ class Classification(unittest.TestCase):
             os.path.join("/x", "vol.1.jxl.cbz"), destination_for("/x/vol.1.cbz")
         )
         # A relative path resolves against the working directory, never in place.
-        self.assertEqual(
-            os.path.abspath("book.jxl.cbz"), destination_for("book.cbz")
-        )
+        self.assertEqual(os.path.abspath("book.jxl.cbz"), destination_for("book.cbz"))
 
     def test_the_destination_refuses_a_format_it_cannot_name(self):
         # The name builder is the one place a suffix is built, so the check
@@ -173,9 +170,7 @@ class HappyPath(ArchiveTestCase):
 
     def test_output_is_smaller(self):
         self.converter.convert(self.source)
-        self.assertLess(
-            os.path.getsize(self.destination), os.path.getsize(self.source)
-        )
+        self.assertLess(os.path.getsize(self.destination), os.path.getsize(self.source))
 
     def test_conversion_reports_all_jpegs(self):
         report = self.converter.convert(self.source)
@@ -673,9 +668,7 @@ class ContainerContract(ArchiveTestCase):
             [("a.jpg", read_bytes(REAL_JPEG)), ("readme.txt", README)],
             compress_type=zipfile.ZIP_DEFLATED,
         )
-        self.assertEqual(
-            zipfile.ZIP_DEFLATED, compress_types(source)["readme.txt"]
-        )
+        self.assertEqual(zipfile.ZIP_DEFLATED, compress_types(source)["readme.txt"])
         Converter(self.cjxl).convert(source)
         self.assertEqual(
             zipfile.ZIP_STORED,
@@ -696,9 +689,7 @@ class ContainerContract(ArchiveTestCase):
         self.assertNoTempFiles()
 
     def test_no_temp_file_survives_a_failed_run(self):
-        source = build_zip(
-            self.path("ft.cbz"), [("a.jpg", read_bytes(CORRUPT_JPEG))]
-        )
+        source = build_zip(self.path("ft.cbz"), [("a.jpg", read_bytes(CORRUPT_JPEG))])
         Converter(self.cjxl).convert(source)
         self.assertNoTempFiles()
 
@@ -812,9 +803,7 @@ class SourceSeam(ArchiveTestCase):
         Converter(self.cjxl).convert(path)
         with zipfile.ZipFile(destination_for(path)) as out:
             info = out.getinfo("readme.txt")
-            self.assertEqual(
-                archive.DEFAULT_ENTRY_TEMPLATE.date_time, info.date_time
-            )
+            self.assertEqual(archive.DEFAULT_ENTRY_TEMPLATE.date_time, info.date_time)
             # `writestr` preserves a nonzero attribute and stamps its own
             # `0o600 << 16` when the value is 0 -- the same mode every entry
             # zipfile itself creates carries. Either way the outcome is
@@ -1334,8 +1323,8 @@ class MissingDependency(ArchiveTestCase):
 
         source = self.sample()
         real_which = shutil.which
-        shutil.which = lambda name, *a, **k: None if name == "cjxl" else real_which(
-            name, *a, **k
+        shutil.which = lambda name, *a, **k: (
+            None if name == "cjxl" else real_which(name, *a, **k)
         )
         self.addCleanup(setattr, shutil, "which", real_which)
 
@@ -1359,8 +1348,8 @@ class MissingDependency(ArchiveTestCase):
             self.make_archive(lib, f"issue{index:02d}.cbz")
 
         real_which = shutil.which
-        shutil.which = lambda name, *a, **k: None if name == "cjxl" else real_which(
-            name, *a, **k
+        shutil.which = lambda name, *a, **k: (
+            None if name == "cjxl" else real_which(name, *a, **k)
         )
         self.addCleanup(setattr, shutil, "which", real_which)
 
@@ -1461,9 +1450,7 @@ class CliSurface(ArchiveTestCase):
     def test_parser_exposes_every_documented_flag(self):
         parser = cli.build_parser()
         options = {
-            option
-            for action in parser._actions
-            for option in action.option_strings
+            option for action in parser._actions for option in action.option_strings
         }
         for flag in (
             "--quality",
@@ -1575,8 +1562,8 @@ class CliSurface(ArchiveTestCase):
         # the other order exits 2 as well, naming the tool instead.
         source = self.make_archive(self.tmp, "book.cbz")
         real_which = shutil.which
-        shutil.which = lambda name, *a, **k: None if name == "cjxl" else real_which(
-            name, *a, **k
+        shutil.which = lambda name, *a, **k: (
+            None if name == "cjxl" else real_which(name, *a, **k)
         )
         self.addCleanup(setattr, shutil, "which", real_which)
         from contextlib import redirect_stderr
@@ -1640,6 +1627,7 @@ class MisnamedEntry(ArchiveTestCase):
         report = Converter(self.cjxl).convert(source, dry_run=True)
         self.assertFalse(report.ok)
         self.assertEqual(["page.jpg: not a JPEG"], report.failure_lines())
+
 
 class ShippedFixture(ArchiveTestCase):
     """End-to-end over the committed tests/fixtures/sample.cbz."""
@@ -1735,8 +1723,10 @@ class DegenerateArchives(ArchiveTestCase):
         )
         report = Converter(self.cjxl).convert(source)
         self.assertEqual(1, report.not_converted)
-        self.assertEqual(b"\x00\x01\x02not an image at all",
-                         contents(destination_for(source))["junk.jpg"])
+        self.assertEqual(
+            b"\x00\x01\x02not an image at all",
+            contents(destination_for(source))["junk.jpg"],
+        )
 
     def test_unicode_entry_names_survive(self):
         source = build_zip(
@@ -1943,8 +1933,11 @@ class OutputNameCollision(ArchiveTestCase):
         # The reason the collision bug escaped the suite: a dict keyed by name
         # hides the duplicate. The helper must object.
         source = self._colliding()
-        with zipfile.ZipFile(source, "a") as archive:
-            archive.writestr("page001.jpg", read_bytes(REAL_JPEG_2))
+        with warnings.catch_warnings():
+            # The duplicate member is the input under test, not a mistake.
+            warnings.simplefilter("ignore", UserWarning)
+            with zipfile.ZipFile(source, "a") as archive:
+                archive.writestr("page001.jpg", read_bytes(REAL_JPEG_2))
         self.assertEqual(
             3, len(names_in_order(source)), "three members, two of them named alike"
         )
@@ -1966,7 +1959,10 @@ class ReportedSizes(ArchiveTestCase):
         destination = destination_for(source)
         self.assertEqual(os.path.getsize(source), report.source_size_bytes)
         self.assertEqual(os.path.getsize(destination), report.output_size_bytes)
-        self.assertIn(str(os.path.getsize(destination)), self.require(report.size_line(), "size_line"))
+        self.assertIn(
+            str(os.path.getsize(destination)),
+            self.require(report.size_line(), "size_line"),
+        )
 
     def test_deflated_source_is_compared_like_for_like(self):
         # Deflating the JXL pages on disk leaves the output effectively the same
@@ -2220,12 +2216,8 @@ class MultiplePaths(ArchiveTestCase):
     """One refusal must not abandon the rest of the list."""
 
     def test_output_exists_does_not_stop_the_remaining_paths(self):
-        already = build_zip(
-            self.path("one.cbz"), [("a.jpg", read_bytes(REAL_JPEG))]
-        )
-        fresh = build_zip(
-            self.path("two.cbz"), [("b.jpg", read_bytes(REAL_JPEG_2))]
-        )
+        already = build_zip(self.path("one.cbz"), [("a.jpg", read_bytes(REAL_JPEG))])
+        fresh = build_zip(self.path("two.cbz"), [("b.jpg", read_bytes(REAL_JPEG_2))])
         self.assertEqual(0, cli.main([already]))
         self.assertTrue(os.path.exists(destination_for(already)))
 
@@ -2242,9 +2234,7 @@ class MultiplePaths(ArchiveTestCase):
         )
 
     def test_the_refusal_is_still_reported(self):
-        already = build_zip(
-            self.path("three.cbz"), [("a.jpg", read_bytes(REAL_JPEG))]
-        )
+        already = build_zip(self.path("three.cbz"), [("a.jpg", read_bytes(REAL_JPEG))])
         self.assertEqual(0, cli.main([already]))
         from contextlib import redirect_stderr
 
@@ -2268,7 +2258,8 @@ class ArchiveSuffixes(unittest.TestCase):
         # when `SOURCE_READERS` claims it, and these two maps are extended
         # together. Entry 5 registered .rar. Entry 12 registered .cbr and .cbt.
         self.assertEqual(
-            (".cbz", ".zip", ".cb7", ".7z", ".rar", ".cbr", ".cbt"), discover.ARCHIVE_SUFFIXES
+            (".cbz", ".zip", ".cb7", ".7z", ".rar", ".cbr", ".cbt"),
+            discover.ARCHIVE_SUFFIXES,
         )
 
     def test_output_suffix_is_fixed_at_jxl_cbz(self):
@@ -2802,8 +2793,9 @@ class PatternDiscovery(ArchiveTestCase):
         self.make_archive(lib, "top.cbz")
         sub = self.make_dir(os.path.join("lib", "sub"))
         near = self.make_archive(sub, "deep.cbz")
-        far = self.make_archive(self.make_dir(os.path.join("lib", "sub", "deeper")),
-                                "deepest.cbz")
+        far = self.make_archive(
+            self.make_dir(os.path.join("lib", "sub", "deeper")), "deepest.cbz"
+        )
 
         self.assertEqual(
             [near],
@@ -2829,9 +2821,7 @@ class PatternDiscovery(ArchiveTestCase):
         first = self.make_archive(lib, "x-one.cbz")
         second = self.make_archive(lib, "x-two.cbz")
 
-        code, out, err = self.capture(
-            [lone, lib, os.path.join(lib, "x-*.cbz")]
-        )
+        code, out, err = self.capture([lone, lib, os.path.join(lib, "x-*.cbz")])
 
         self.assertEqual(0, code, err)
         self.assertEqual([lone, first, second], self.report_sources(out))

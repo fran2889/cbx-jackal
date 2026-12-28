@@ -11,8 +11,13 @@ import argparse
 import sys
 
 from . import __version__, discover, preflight
-from .archive import ArchiveError, Converter, OutputExistsError, requires_sevenzip, requires_unrar
-from .encode import TOOL
+from .archive import (
+    ArchiveError,
+    Converter,
+    OutputExistsError,
+    requires_sevenzip,
+    requires_unrar,
+)
 
 EXIT_OK = 0
 #: A JPEG entry failed to convert, or the archive could not be processed.
@@ -46,6 +51,7 @@ is requested; 7z when an input is a CB7 or 7Z rather than a CBZ or ZIP; see READ
 
 
 def build_parser() -> argparse.ArgumentParser:
+    """Build the argparse parser for the command-line interface."""
     parser = argparse.ArgumentParser(
         prog="cbx-jackal",
         description=(
@@ -147,9 +153,9 @@ def _validate_quality(quality: int | None) -> int | None:
 
 def _validate_box_dimension(value: int | None, name: str) -> int | None:
     """Validate a box dimension (max-width or max-height).
-    
-    Must be a positive integer if provided. Zero or negative values are
-    usage errors, not silent no-ops.
+
+    Must be a positive integer if provided. Zero or negative values are usage
+    errors, not silent no-ops.
     """
     if value is None:
         return None
@@ -178,6 +184,7 @@ def _validate_format(page_format: str) -> str:
 
 
 def main(argv: list[str] | None = None) -> int:
+    """Parse arguments, preflight external tools, and convert the requested paths."""
     parser = build_parser()
     args = parser.parse_args(argv)
 
@@ -200,11 +207,11 @@ def main(argv: list[str] | None = None) -> int:
     # For flag-driven tools (like magick), the check is still before expansion
     # but only when the relevant flag is present.
     stop_tools = [preflight.TOOL]  # cjxl is always required
-    
+
     # magick is flag-driven: required only when --max-width or --max-height is given
     if max_width is not None or max_height is not None:
         stop_tools.append(preflight.MAGICK)
-    
+
     absent = preflight.missing(stop_tools)
     if absent:
         print(
@@ -233,11 +240,11 @@ def main(argv: list[str] | None = None) -> int:
     # `magick` by registering it and staging its check the same way.
     exit_code = EXIT_OK
     missing_input_tool = False
-    
+
     # Check for 7z (CB7, 7Z) and unrar (RAR, CBR) separately - no fallback between them
     needing_sevenzip = [path for path in paths if requires_sevenzip(path)]
     needing_unrar = [path for path in paths if requires_unrar(path)]
-    
+
     if needing_sevenzip:
         absent = preflight.missing([preflight.SEVENZIP])
         if absent:
@@ -254,7 +261,7 @@ def main(argv: list[str] | None = None) -> int:
             refused = set(needing_sevenzip)
             paths = [path for path in paths if path not in refused]
             missing_input_tool = True
-    
+
     if needing_unrar:
         absent = preflight.missing([preflight.UNRAR])
         if absent:
@@ -273,15 +280,18 @@ def main(argv: list[str] | None = None) -> int:
             missing_input_tool = True
 
     converter = Converter(
-        cjxl, quality=quality, strict=args.strict, page_format=page_format,
-        max_width=max_width, max_height=max_height, magick=magick
+        cjxl,
+        quality=quality,
+        strict=args.strict,
+        page_format=page_format,
+        max_width=max_width,
+        max_height=max_height,
+        magick=magick,
     )
 
     for path in paths:
         try:
-            report = converter.convert(
-                path, force=args.force, dry_run=args.dry_run
-            )
+            report = converter.convert(path, force=args.force, dry_run=args.dry_run)
         except OutputExistsError as exc:
             # Only this path is refused. The rest of the list is still work the
             # owner asked for, so carry on rather than abandoning it.

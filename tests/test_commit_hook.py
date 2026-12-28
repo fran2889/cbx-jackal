@@ -77,7 +77,9 @@ class CommitHookBehaviour(unittest.TestCase):
         self.assertRejected("fix: Treat output-name collisions\n")
 
     def test_rejects_a_capitalised_imperative(self):
-        self.assertRejected("Treat output-name collisions the way readers resolve them\n")
+        self.assertRejected(
+            "Treat output-name collisions the way readers resolve them\n"
+        )
 
     def test_rejects_an_unknown_type(self):
         self.assertRejected("wip: something in progress\n")

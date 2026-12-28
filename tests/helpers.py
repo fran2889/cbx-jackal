@@ -96,7 +96,7 @@ def build_7z(
     # `build_zip` does by opening with "w".
     if os.path.exists(path):
         os.remove(path)
-    with tempfile.TemporaryDirectory(prefix="cbx-jackal-7z-build-") as staging:
+    with tempfile.TemporaryDirectory(prefix="cbx-jackal-fixture-7z-") as staging:
         names = []
         for name, data in entries:
             target = os.path.join(staging, name)
@@ -185,9 +185,7 @@ def encrypted_cb7(path: str, password: str = "secret") -> str:
     password, so a reader that does not force a non-interactive failure would
     block an unattended run here.
     """
-    return build_7z(
-        path, [("page001.jpg", read_bytes(REAL_JPEG))], password=password
-    )
+    return build_7z(path, [("page001.jpg", read_bytes(REAL_JPEG))], password=password)
 
 
 def sevenzip_listing(path: str) -> str:

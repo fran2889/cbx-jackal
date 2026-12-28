@@ -9,5 +9,13 @@ build/
 dist/
 *.egg-info/
 
+# Test, coverage, and lint caches
+.pytest_cache/
+.ruff_cache/
+.coverage
+.coverage.*
+htmlcov/
+coverage.xml
+
 # Generated per-run build workflow snapshots (hash-named, regenerated every run)
 _bmad/render/
