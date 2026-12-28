@@ -89,6 +89,13 @@ through `make`, which uses the locked environment without activating it. The
 per-file hooks call their console scripts through uv directly.
 `SKIP=ruff-check git commit` skips one hook.
 
+## PyPI publishing
+
+PyPI publishing is a separate manual deployment from the GitHub release. See
+[docs/PYPI_PUBLISHING.md](docs/PYPI_PUBLISHING.md) for the release flow, the tag
+check, the failed-build recovery procedure, and how to publish the released
+artifacts.
+
 ## License
 
 By contributing to cbx-jackal, you agree that your contributions will be

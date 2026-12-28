@@ -17,10 +17,6 @@ would mean no archive ever converted successfully.
 """
 
 from dataclasses import dataclass, field
-from typing import TYPE_CHECKING
-
-if TYPE_CHECKING:
-    pass
 
 CONVERTED = "converted"
 PASSED_THROUGH = "passed through"

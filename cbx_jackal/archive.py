@@ -57,9 +57,9 @@ CHUNK = 1 << 20
 class ArchiveError(Exception):
     """The run could not proceed.
 
-    Raised before any output is published.     `report` carries whatever was
-    learned before the abort, so the CLI can still     name the pages that
-    failed instead of printing only the abort reason.
+    Raised before any output is published. `report` carries whatever was learned
+    before the abort, so the CLI can still name the pages that failed instead of
+    printing only the abort reason.
     """
 
     def __init__(self, message: str, report: Report | None = None):
@@ -118,17 +118,18 @@ def destination_for(path: str, page_format: str = DEFAULT_FORMAT) -> str:
     """`<name>.<format>.cbz` beside the input.
 
     Never in-place.
-        The suffix comes from `discover.output_suffix`, the single place it is
-        declared, because this function and the directory scan's skip of this tool's
-        own output have to agree. Two literals would drift: name the format segment
-        in one place only and a rescan would skip one output while this wrote
-        another, so an already-converted book would come back as a second
-        generation -- the very `a.jxl.jxl.cbz` the skip exists to prevent.
 
-        `page_format` is defaulted rather than required: `--format jxl` has to be
-        the run without the flag, byte for byte, and a required parameter cannot be
-        that. A format outside `discover.PAGE_FORMATS` raises `ValueError` rather
-        than producing a name the scan would re-ingest.
+    The suffix comes from `discover.output_suffix`, the single place it is
+    declared, because this function and the directory scan's skip of this tool's
+    own output have to agree. Two literals would drift: name the format segment
+    in one place only and a rescan would skip one output while this wrote
+    another, so an already-converted book would come back as a second generation
+    -- the very `a.jxl.jxl.cbz` the skip exists to prevent.
+
+    `page_format` is defaulted rather than required: `--format jxl` has to be the
+    run without the flag, byte for byte, and a required parameter cannot be
+    that. A format outside `discover.PAGE_FORMATS` raises `ValueError` rather
+    than producing a name the scan would re-ingest.
     """
     directory = os.path.dirname(os.path.abspath(path))
     stem = os.path.basename(path)

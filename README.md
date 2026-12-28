@@ -435,6 +435,15 @@ Set `PYTEST_ARGS` to add pytest arguments, for example
 `make test PYTEST_ARGS=-x`. The suite runs serially because some tests inspect
 the shared temporary directory.
 
+## Releases
+
+release-please turns Conventional Commit pull request titles into a draft
+release and version bump. The release workflow builds the sdist and wheel,
+checks them with Twine, and attaches both to the release. Publishing to PyPI is
+a manual workflow run against a published tag, using trusted publishing through
+the protected `pypi` environment; see
+[docs/PYPI_PUBLISHING.md](docs/PYPI_PUBLISHING.md) for the runbook.
+
 ## Commit messages
 
 [Conventional Commits](https://www.conventionalcommits.org/): a lowercase type,
