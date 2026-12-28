@@ -48,7 +48,9 @@ in the requested details.
    [Conventional Commits](https://www.conventionalcommits.org/) specification;
    see [Commit messages](README.md#commit-messages) for the repository rule.
    Commit subjects are checked by `gitlint` through the local pre-commit hooks.
-   Write the PR title as a Conventional Commit.
+   Write the PR title as a Conventional Commit using the canonical types
+   (`feat`, `fix`, and so on) — not the `bmad-build` `feature`/`bugfix` commit
+   types — so release-please recognizes it.
 
 3. **Write tests and update docs:** Add or update tests for behavior changes.
    Update [`README.md`](README.md) when the change affects usage, exit codes, or
@@ -62,7 +64,9 @@ in the requested details.
    ```
 
    `cjxl` and `djxl` must be on `PATH` for the full suite; without them the
-   round-trip tests skip. `make check-full` runs the full local CI gate.
+   round-trip tests skip. `make check-full` runs the full local CI gate. On
+   Linux arm64, install `taplo` separately and run `TAPLO=taplo make check`; see
+   [Tests](README.md#tests).
 
 5. **Submit your PR:** Push your branch and open a Pull Request against the
    `main` branch. Follow the [body template](.github/PULL_REQUEST_TEMPLATE.md)

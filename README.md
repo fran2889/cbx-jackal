@@ -67,7 +67,7 @@ sudo pacman -S libjxl-tools
 ### macOS
 
 ```bash
-brew install libjxl
+brew install jpeg-xl
 ```
 
 Then put Homebrew's `bin` on your `PATH` if it is not already:
@@ -223,8 +223,13 @@ sudo pacman -S unrar
 
 ### macOS
 
+Build the official command-line tool from source:
+
 ```bash
-brew install unrar
+curl -fsSLO https://www.rarlab.com/rar/unrarsrc-7.2.1.tar.gz
+tar -xzf unrarsrc-7.2.1.tar.gz
+make -C unrar
+sudo install -m 755 unrar/unrar /usr/local/bin/unrar
 ```
 
 ### Windows
@@ -431,6 +436,10 @@ checking, and tests. `make check-full` adds the repository checks, dependency
 audit, wheel smoke test, and coverage. `make format` applies the formatters.
 `make hooks` installs the pre-commit git hooks for this checkout.
 
+On Linux arm64, `taplo` has no wheel and is skipped by `uv sync`. Install it
+separately (for example `cargo install taplo-cli --locked`) and run
+`TAPLO=taplo make check` so the TOML format check is included.
+
 Set `PYTEST_ARGS` to add pytest arguments, for example
 `make test PYTEST_ARGS=-x`. The suite runs serially because some tests inspect
 the shared temporary directory.
@@ -458,9 +467,12 @@ macOS and Windows resolve member names.
 ```
 
 Types: `feat`, `fix`, `chore`, `refactor`, `docs`, `test`, `perf`, `build`,
-`ci`, `style`, `revert` — plus `feature` and `bugfix`, which is what
-`bmad-build` emits from a plan's `type` frontmatter. A scope is optional:
-`feat(cli): add --dry-run`.
+`ci`, `style`, `revert`. A scope is optional: `feat(cli): add --dry-run`.
+
+The local `gitlint` hook also accepts `feature` and `bugfix`, which is what
+`bmad-build` emits from a plan's `type` frontmatter. PR titles must use the
+canonical types instead — `feat` for a feature and `fix` for a bug fix — because
+release-please derives version bumps only from those types.
 
 ### Enabling the checks
 
