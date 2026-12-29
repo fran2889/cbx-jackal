@@ -9,16 +9,15 @@ command construction, and temp file discipline.
 import os
 import shutil
 import sys
-import tempfile
 import unittest
 
 # Allow `python3 -m unittest tests.test_resize` as well as
 # `python3 -m unittest discover -s tests`.
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 
-from cbx_jackal import geometry, resize
-
 from helpers import FIXTURES, read_bytes
+
+from cbx_jackal import geometry, resize
 
 # Test fixtures
 PAGE001_JPEG = os.path.join(FIXTURES, "page001.jpg")
@@ -36,32 +35,42 @@ class TargetDimensionCalculation(unittest.TestCase):
 
     def test_fits_width_no_resize(self):
         """Page fits within width bound, no resize needed."""
-        target_w, target_h = resize.compute_target_dimensions(1600, 2000, max_width=1600)
+        target_w, target_h = resize.compute_target_dimensions(
+            1600, 2000, max_width=1600
+        )
         self.assertEqual(1600, target_w)
         self.assertEqual(2000, target_h)
 
     def test_fits_height_no_resize(self):
         """Page fits within height bound, no resize needed."""
-        target_w, target_h = resize.compute_target_dimensions(2000, 1600, max_height=1600)
+        target_w, target_h = resize.compute_target_dimensions(
+            2000, 1600, max_height=1600
+        )
         self.assertEqual(2000, target_w)
         self.assertEqual(1600, target_h)
 
     def test_fits_both_no_resize(self):
         """Page fits within both bounds, no resize needed."""
-        target_w, target_h = resize.compute_target_dimensions(1600, 1200, max_width=1600, max_height=1600)
+        target_w, target_h = resize.compute_target_dimensions(
+            1600, 1200, max_width=1600, max_height=1600
+        )
         self.assertEqual(1600, target_w)
         self.assertEqual(1200, target_h)
 
     def test_exceeds_width_only(self):
         """Page exceeds width bound only, scale to fit width."""
-        target_w, target_h = resize.compute_target_dimensions(2000, 3000, max_width=1600)
+        target_w, target_h = resize.compute_target_dimensions(
+            2000, 3000, max_width=1600
+        )
         self.assertEqual(1600, target_w)
         # Height should be scaled proportionally: 1600/2000 * 3000 = 2400
         self.assertEqual(2400, target_h)
 
     def test_exceeds_height_only(self):
         """Page exceeds height bound only, scale to fit height."""
-        target_w, target_h = resize.compute_target_dimensions(2000, 3000, max_height=1600)
+        target_w, target_h = resize.compute_target_dimensions(
+            2000, 3000, max_height=1600
+        )
         # Width should be scaled proportionally: 1600/3000 * 2000 ≈ 1066.67 -> 1066
         self.assertEqual(1066, target_w)
         self.assertEqual(1600, target_h)
@@ -72,7 +81,9 @@ class TargetDimensionCalculation(unittest.TestCase):
         # width ratio: 1600/2000 = 0.8
         # height ratio: 2000/3000 ≈ 0.667
         # min ratio is 0.667, so scale by height constraint
-        target_w, target_h = resize.compute_target_dimensions(2000, 3000, max_width=1600, max_height=2000)
+        target_w, target_h = resize.compute_target_dimensions(
+            2000, 3000, max_width=1600, max_height=2000
+        )
         self.assertEqual(1333, target_w)  # 2000 * (2000/3000) ≈ 1333.33
         self.assertEqual(2000, target_h)
 
@@ -82,20 +93,26 @@ class TargetDimensionCalculation(unittest.TestCase):
         # width ratio: 2400/2000 = 1.2 (but capped at 1.0, no enlargement)
         # height ratio: 1600/3000 ≈ 0.533
         # min ratio is 0.533, so scale by height constraint
-        target_w, target_h = resize.compute_target_dimensions(2000, 3000, max_width=2400, max_height=1600)
+        target_w, target_h = resize.compute_target_dimensions(
+            2000, 3000, max_width=2400, max_height=1600
+        )
         self.assertEqual(1066, target_w)  # 2000 * (1600/3000) ≈ 1066.67 -> 1066
         self.assertEqual(1600, target_h)
 
     def test_never_enlarges(self):
         """Page is never enlarged beyond its original dimensions."""
         # Small page with large bounds should not be enlarged
-        target_w, target_h = resize.compute_target_dimensions(800, 600, max_width=1600, max_height=1200)
+        target_w, target_h = resize.compute_target_dimensions(
+            800, 600, max_width=1600, max_height=1200
+        )
         self.assertEqual(800, target_w)
         self.assertEqual(600, target_h)
 
     def test_minimum_dimensions(self):
         """Target dimensions are at least 1 pixel."""
-        target_w, target_h = resize.compute_target_dimensions(100, 100, max_width=1, max_height=1)
+        target_w, target_h = resize.compute_target_dimensions(
+            100, 100, max_width=1, max_height=1
+        )
         self.assertEqual(1, target_w)
         self.assertEqual(1, target_h)
 
@@ -151,7 +168,7 @@ class ResizeResultStructures(unittest.TestCase):
             display_width=100,
             display_height=200,
             target_width=80,
-            target_height=160
+            target_height=160,
         )
         self.assertTrue(result.ok)
         self.assertEqual(b"test", result.data)
@@ -182,12 +199,14 @@ class IntegrationWithGeometry(unittest.TestCase):
         """Display dimensions from geometry are used for resize calculation."""
         bytes_data = read_bytes(ORIENT_6_JPEG)
         original_width, original_height = 2000, 3000
-        
+
         # Get display dimensions (should be swapped for orientation 6)
-        display_dims = geometry.get_display_dimensions(bytes_data, original_width, original_height)
+        display_dims = geometry.get_display_dimensions(
+            bytes_data, original_width, original_height
+        )
         self.assertEqual(3000, display_dims.width)
         self.assertEqual(2000, display_dims.height)
-        
+
         # Compute target dimensions based on display dimensions
         target_w, target_h = resize.compute_target_dimensions(
             display_dims.width, display_dims.height, max_width=1600
@@ -200,11 +219,13 @@ class IntegrationWithGeometry(unittest.TestCase):
         bytes_data = read_bytes(PAGE001_JPEG)
         # page001.jpg is 600x900
         original_width, original_height = 600, 900
-        
-        display_dims = geometry.get_display_dimensions(bytes_data, original_width, original_height)
+
+        display_dims = geometry.get_display_dimensions(
+            bytes_data, original_width, original_height
+        )
         self.assertEqual(600, display_dims.width)
         self.assertEqual(900, display_dims.height)
-        
+
         # With max_width=1600, no resize needed
         target_w, target_h = resize.compute_target_dimensions(
             display_dims.width, display_dims.height, max_width=1600
@@ -280,9 +301,7 @@ class Constants(unittest.TestCase):
     def test_quality_falls_back_to_the_measured_default(self):
         """No --quality still uses MAGICK_QUALITY."""
         command = resize._build_command("magick", "in.jpg", "out.jpg", 1600, 2000)
-        self.assertEqual(
-            resize.MAGICK_QUALITY, command[command.index("-quality") + 1]
-        )
+        self.assertEqual(resize.MAGICK_QUALITY, command[command.index("-quality") + 1])
 
     def test_quality_actually_changes_the_intermediate(self):
         """The plumb-through is real, not a parameter nobody reads."""
@@ -301,5 +320,5 @@ class Constants(unittest.TestCase):
         self.assertLess(len(low_data), len(high_data))
 
 
-if __name__ == '__main__':
+if __name__ == "__main__":
     unittest.main()

@@ -3,7 +3,7 @@
 
 ## cbx-jackal
 
-Transcodes a CBZ comic archive's JPEG pages to JPEG XL, losslessly and byte-reversibly, preserving entry order and passing everything else through untouched. Python 3.9+, standard library only; `cjxl` and `magick` (when --max-width/--max-height is requested) are external tools that are never bundled. The contract (CAP-1..CAP-6) lives in `_bmad-output/initiative-cbx-jackal/`.
+Transcodes a CBZ comic archive's JPEG pages to JPEG XL, losslessly and byte-reversibly, preserving entry order and passing everything else through untouched. Python 3.14+, standard library only; `cjxl`, `7z`, `unrar`, and `magick` (when --max-width/--max-height is requested) are external tools that are never bundled. The contract (CAP-1..CAP-6) lives in `_bmad-output/initiative-cbx-jackal/`.
 
 ## Policy
 
@@ -19,9 +19,9 @@ Transcodes a CBZ comic archive's JPEG pages to JPEG XL, losslessly and byte-reve
 
 ## Running and verifying
 
-- `python3 -m unittest discover -s tests` — the whole suite; there is no test config in `pyproject.toml`.
-- Type-check with `pyright`, which `pyrightconfig.json` pins to the 3.9 floor. It is a dev tool, not installed by the project.
-- Confirm `cjxl`, `djxl` and `jxlinfo` are on PATH before trusting a green run. Without them the suite still reports OK: `Ran 29 tests ... OK (skipped=27)`, and 128 of 157 never execute.
+- `make test` — the whole suite; pytest configuration lives in `pyproject.toml`.
+- Type-check with `make type-check`; `pyrightconfig.json` pins the 3.14 floor, and Pyright is installed through the `type` extra.
+- Confirm `cjxl`, `djxl`, `jxlinfo`, `7z`, `magick`, and `unrar` are on PATH before trusting a green run; without them the relevant tests skip.
 - Running as root skips the unwritable-directory and unreadable-file error tests (`os.geteuid() != 0`), so they vanish silently in containers.
 
 ## Conventions that differ from defaults
@@ -34,7 +34,7 @@ Transcodes a CBZ comic archive's JPEG pages to JPEG XL, losslessly and byte-reve
 
 ## Known pitfalls
 
-- Keep `from __future__ import annotations` in every module. The pervasive `X | None` annotations are legal on the 3.9 floor only because of it.
+- The project targets Python 3.14; `X | None` annotations are legal without a future import. Keep `from __future__ import annotations` in modules that already use it for consistency.
 - `Report.render(quality=...)` defaults to `None`, so a lossy archive rendered without it claims `lossless (JPEG bytes recoverable)`. Losslessness is **not** a simple flag: a downscaled page keeps reconstruction data too, and `djxl` reproduces the intermediate rather than the source. The report states per page which is which; `jxlinfo`'s reconstruction line is **not** proof of source recovery.
 - Geometry is decided in Python from `SOF0` frame headers and EXIF orientation tags — never delegated to `magick`, which would measure coded dimensions and misfit rotated pages.
 - Fixture bytes are load-bearing: `corrupt.jpg` must stay truncated, `page003.png` must stay a PNG, `sample.cbz` must keep 3 unsorted `.jpg` pages. `make_fixtures.py` needs ImageMagick and is not part of the test run; regenerating rewrites the inputs of ~40 tests.

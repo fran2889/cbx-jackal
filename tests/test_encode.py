@@ -18,8 +18,6 @@ import unittest
 # sys.path, the former does not.
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 
-from cbx_jackal import encode  # noqa: E402
-
 from helpers import (
     CORRUPT_JPEG,
     MISNAMED_PNG,
@@ -27,6 +25,8 @@ from helpers import (
     ArchiveTestCase,
     read_bytes,
 )
+
+from cbx_jackal import encode  # noqa: E402
 
 
 class InvocationMatrix(unittest.TestCase):
@@ -73,7 +73,8 @@ class InvocationMatrix(unittest.TestCase):
             with self.subTest(quality=quality):
                 command = encode.build_command("cjxl", "a", "b", quality)
                 self.assertEqual(
-                    [f"--quality={quality}"], [c for c in command if c.startswith("--quality=")]
+                    [f"--quality={quality}"],
+                    [c for c in command if c.startswith("--quality=")],
                 )
                 self.assertIn("--lossless_jpeg=0", command)
 
