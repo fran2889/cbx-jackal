@@ -20,19 +20,6 @@ jobs:
               env:
                   GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
               with:
-                  # Canonical types only: release-please derives version bumps from them.
-                  types: |
-                      build
-                      chore
-                      ci
-                      docs
-                      feat
-                      fix
-                      perf
-                      refactor
-                      revert
-                      style
-                      test
                   subjectPattern: '^(?![A-Z])(?:.*[^.]|.*\.\.\.)$'
                   subjectPatternError: >-
                       The subject "{subject}" in "{title}" must not start with
