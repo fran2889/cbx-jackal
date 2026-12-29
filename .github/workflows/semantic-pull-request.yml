@@ -20,8 +20,7 @@ jobs:
               env:
                   GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
               with:
-                  # PR titles must use the canonical types (not bmad-build's
-                  # feature/bugfix commit types) so release-please bumps them.
+                  # Canonical types only: release-please derives version bumps from them.
                   types: |
                       build
                       chore

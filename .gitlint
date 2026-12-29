@@ -6,7 +6,5 @@ ignore=body-is-missing,body-min-length
 [title-match-regex]
 regex=^[a-z]+(\([a-z0-9._/-]+\))?!?: (?!\s*[A-Z]).
 
-# bmad-build derives the commit type from plan frontmatter, whose values include
-# feature and bugfix; keep the canonical types plus those two.
 [contrib-title-conventional-commits]
-types=fix,feat,chore,docs,style,refactor,perf,test,revert,ci,build,feature,bugfix
+types=fix,feat,chore,docs,style,refactor,perf,test,revert,ci,build

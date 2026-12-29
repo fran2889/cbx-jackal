@@ -71,10 +71,10 @@ class GitlintConfigBehaviour(unittest.TestCase):
             with self.subTest(kind=kind):
                 self.assertAccepted("%s: change something\n" % kind)
 
-    def test_accepts_the_types_bmad_build_emits(self):
+    def test_rejects_non_canonical_types(self):
         for kind in ("feature", "bugfix"):
             with self.subTest(kind=kind):
-                self.assertAccepted("%s: change something\n" % kind)
+                self.assertRejected("%s: change something\n" % kind)
 
     def test_rejects_a_missing_type_prefix(self):
         self.assertRejected("Add cbx-jackal\n")
