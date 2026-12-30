@@ -49,8 +49,8 @@ in the requested details.
    see [Commit messages](README.md#commit-messages) for the repository rule.
    Commit subjects are checked by `gitlint` through the local pre-commit hooks.
    Write the PR title as a Conventional Commit using the canonical types
-   (`feat`, `fix`, and so on) — not the `bmad-build` `feature`/`bugfix` commit
-   types — so release-please recognizes it.
+   (`feat`, `fix`, and so on) so release-please recognizes it. The local
+   `gitlint` hook enforces the same type list.
 
 3. **Write tests and update docs:** Add or update tests for behavior changes.
    Update [`README.md`](README.md) when the change affects usage, exit codes, or

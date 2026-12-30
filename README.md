@@ -469,10 +469,8 @@ macOS and Windows resolve member names.
 Types: `feat`, `fix`, `chore`, `refactor`, `docs`, `test`, `perf`, `build`,
 `ci`, `style`, `revert`. A scope is optional: `feat(cli): add --dry-run`.
 
-The local `gitlint` hook also accepts `feature` and `bugfix`, which is what
-`bmad-build` emits from a plan's `type` frontmatter. PR titles must use the
-canonical types instead — `feat` for a feature and `fix` for a bug fix — because
-release-please derives version bumps only from those types.
+The local `gitlint` hook and semantic pull request check accept only these
+canonical types. `release-please` derives version bumps only from them.
 
 ### Enabling the checks
 

@@ -20,20 +20,6 @@ jobs:
               env:
                   GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
               with:
-                  # PR titles must use the canonical types (not bmad-build's
-                  # feature/bugfix commit types) so release-please bumps them.
-                  types: |
-                      build
-                      chore
-                      ci
-                      docs
-                      feat
-                      fix
-                      perf
-                      refactor
-                      revert
-                      style
-                      test
                   subjectPattern: '^(?![A-Z])(?:.*[^.]|.*\.\.\.)$'
                   subjectPatternError: >-
                       The subject "{subject}" in "{title}" must not start with
