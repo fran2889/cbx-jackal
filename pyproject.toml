@@ -87,8 +87,8 @@ line-ending = "lf"
 [tool.ruff.lint]
 select = ["E4", "E7", "E9", "F", "I", "CPY", "D"]
 ignore = [
-  # D203 conflicts with D211; D213 conflicts with D212. The project uses
-  # summary-on-the-first-line docstrings and a blank line before a class.
+  # D203 conflicts with D211; D213 conflicts with D212. The project puts the
+  # summary on the first line and has no blank line before a class docstring.
   "D203",
   "D213",
   # Docstrings are prose, not Google-style argument lists.

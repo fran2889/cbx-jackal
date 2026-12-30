@@ -131,8 +131,8 @@ def describe_failure(stderr: str, returncode: int) -> str:
     """One-line explanation for a non-zero `cjxl` exit.
 
     Kept verbatim from `stderr` apart from dropping the banner and preferring libjxl's
-    owner-facing line over its internal traces, then summarised with the exit code and
-    reason so the exit code stays visible in the report.
+    owner-facing line over its internal traces. The result is `cjxl exited N (reason)`,
+    which keeps the exit code visible in the report.
     """
     lines = _meaningful_lines(stderr)
     reason = _best_line(lines)
