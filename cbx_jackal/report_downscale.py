@@ -53,8 +53,8 @@ class SpreadInfo:
 class ExtendedEntryOutcome:
     """Extended entry outcome with downscaling and spread information.
 
-    This extends the base EntryOutcome with optional fields for per-page
-    reporting of downscaled and spread-exempt pages.
+    This extends the base EntryOutcome with optional fields for per-page reporting of
+    downscaled and spread-exempt pages.
     """
 
     name: str
@@ -80,8 +80,8 @@ class ExtendedEntryOutcome:
     def format_per_page_line(self) -> str | None:
         """Format the per-page report line for this outcome.
 
-        Returns the per-page line for downscaled or spread-exempt pages, or None
-        for regular pages.
+        Returns the per-page line for downscaled or spread-exempt pages, or None for
+        regular pages.
         """
         if self.downscaled is not None:
             if self.recoverability == PIXELS:
@@ -154,8 +154,7 @@ class DownscaleReport:
     def format_mode_suffix(self) -> str | None:
         """Format the mode line suffix for downscaling information.
 
-        Returns the suffix for the mode line, or None if no downscaling
-        occurred.
+        Returns the suffix for the mode line, or None if no downscaling occurred.
         """
         if not self.has_downscaled:
             return None
@@ -201,7 +200,7 @@ def create_extended_outcome(
     spread: SpreadInfo | None = None,
     recoverability: RecoverabilityValue | None = None,
 ) -> ExtendedEntryOutcome:
-    """Factory function to create an ExtendedEntryOutcome."""
+    """Create an ExtendedEntryOutcome from the given fields."""
     return ExtendedEntryOutcome(
         name=name,
         classification=classification,

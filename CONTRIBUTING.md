@@ -63,6 +63,12 @@ in the requested details.
    make check
    ```
 
+   `make lint` enforces Ruff's `D` docstring rules, and `make docstring-check`
+   enforces 100% docstring coverage. `make format` reflows docstrings with
+   docformatter at 88 columns and formats code. docformatter 1.7.8 can split an
+   inline literal or corrupt a two-sentence summary followed by a description;
+   read the diff and reword rather than lowering the gate.
+
    `cjxl` and `djxl` must be on `PATH` for the full suite; without them the
    round-trip tests skip. `make check-full` runs the full local CI gate. On
    Linux arm64, install `taplo` separately and run `TAPLO=taplo make check`; see
@@ -77,9 +83,9 @@ in the requested details.
 `make hooks` installs the [`pre-commit`](https://pre-commit.com) hooks declared
 in `.pre-commit-config.yaml`:
 
-- `pre-commit` runs `ruff check --fix`, `docformatter`, and `ruff format` on
-  staged Python files. A hook that rewrites a file aborts the commit; re-stage
-  and commit again.
+- `pre-commit` runs `ruff check --fix`, `docformatter` (on staged files under
+  `cbx_jackal/`), and `ruff format` on staged Python files. A hook that rewrites
+  a file aborts the commit; re-stage and commit again.
 - `commit-msg` runs `gitlint` with the checked-in `.gitlint` configuration. See
   [Commit messages](README.md#commit-messages) for the subject rules.
 - `pre-push` runs `make type-check test check-docs docstring-check`.

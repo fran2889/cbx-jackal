@@ -2,23 +2,21 @@
 # SPDX-License-Identifier: GPL-3.0-only
 """Resize a JPEG page to fit the display bounds using ImageMagick.
 
-This module handles the downscaling invocation: the page is resized to the
-maximum box dimensions while preserving aspect ratio, EXIF orientation is
-honoured via `-auto-orient`, and the result is written as a JPEG intermediate
-that `cjxl` then transcodes losslessly. `djxl` on the finished `.jxl` therefore
-reproduces this module's own JPEG, not the source page -- the page is reduced,
-so the source JPEG was never recoverable anyway.
+This module handles the downscaling invocation: the page is resized to the maximum box
+dimensions while preserving aspect ratio and honouring EXIF orientation, and the result
+is written as a JPEG intermediate that `cjxl` then transcodes losslessly. `djxl` on the
+finished `.jxl` therefore reproduces this module's own JPEG, not the source page -- the
+page is reduced, so the source JPEG was never recoverable anyway.
 
-The trailing `>` in the magick invocation is an explicit downsize guard,
-ensuring ImageMagick never enlarges the image even when only one dimension is
-constrained.
+The trailing `>` in the magick invocation is an explicit downsize guard, ensuring
+ImageMagick never enlarges the image even when only one dimension is constrained.
 
-Magick's `-quality` here is a *visual* quality: it decides what the stored page
-looks like, because libjxl transcodes the bytes unchanged. See `MAGICK_QUALITY`
-for why 90 rather than anything higher or lower.
+Magick's `-quality` here is a *visual* quality: it decides what the stored page looks
+like, because libjxl transcodes the bytes unchanged. See `MAGICK_QUALITY` for why 90
+rather than anything higher or lower.
 
-Temp file discipline matches encode.run: every temp file is cleaned up on every
-exit path, including when magick fails or is interrupted.
+Temp file discipline matches encode.run: every temp file is cleaned up on every exit
+path, including when magick fails or is interrupted.
 """
 
 import os
@@ -83,8 +81,8 @@ class ResizeError(Exception):
 class ResizeResult:
     """Outcome of one `magick` resize invocation.
 
-    `data` is the resized PNG bytes when `ok` is True, else None. `error` is a
-    verbatim-derived single-line explanation when `ok` is False.
+    `data` is the resized PNG bytes when `ok` is True, else None. `error` is a verbatim-
+    derived single-line explanation when `ok` is False.
     """
 
     ok: bool
@@ -114,24 +112,22 @@ def _build_command(
     """Build the magick command for resizing one page.
 
     The trailing `>` is an explicit downsize guard: it ensures ImageMagick never
-    enlarges the image even when only one dimension is constrained. Without it,
-    a page smaller than the target on one axis would be enlarged on that axis to
-    fill the target rectangle.
+    enlarges the image even when only one dimension is constrained. Without it, a page
+    smaller than the target on one axis would be enlarged on that axis to fill the
+    target rectangle.
 
-    `-auto-orient` handles EXIF orientation automatically, so the geometry
-    module's display dimensions are what magick sees and what ends up in the
-    output JPEG.
+    `-auto-orient` handles EXIF orientation automatically, so the geometry module's
+    display dimensions are what magick sees and what ends up in the output JPEG.
 
-    `-quality` is a visual quality on this path and decides what the stored page
-    looks like, because libjxl transcodes the bytes unchanged. It is the *only*
-    lossy step in a downscaled page, so a caller's `--quality` belongs here
-    rather than on the `cjxl` call it would otherwise re-encode with.
-    `MAGICK_QUALITY` is the fallback when none was asked for.
+    `-quality` is a visual quality on this path and decides what the stored page looks
+    like, because libjxl transcodes the bytes unchanged. It is the *only* lossy step in
+    a downscaled page, so a caller's `--quality` belongs here rather than on the `cjxl`
+    call it would otherwise re-encode with. `MAGICK_QUALITY` is the fallback when none
+    was asked for.
 
-    `-filter` is pinned to `RESIZE_FILTER` (Catmull-Rom, magick spelling
-    `Catrom`): comic pages are line art and text, where the Lanczos default
-    rings worst on hard edges and the damage is permanent once `cjxl` preserves
-    it losslessly.
+    `-filter` is pinned to `RESIZE_FILTER` (Catmull-Rom, magick spelling `Catrom`):
+    comic pages are line art and text, where the Lanczos default rings worst on hard
+    edges and the damage is permanent once `cjxl` preserves it losslessly.
     """
     return [
         magick,

@@ -2,15 +2,14 @@
 # SPDX-License-Identifier: GPL-3.0-only
 """Read a CBZ in stored order, transcode its JPEG pages, write a new CBZ.
 
-Ordering is a correctness property, not cosmetics. Entries are iterated in the
-source's stored order verbatim -- no natural sort, no renumbering, no repair of
-archives whose ordering is already wrong. Readers own the sort; this tool never
-silently reorders a book. Because nothing is renumbered, a page that fails and
-is copied through stays at its original index, so the book gets a hole rather
-than a misnumbering.
+Ordering is a correctness property, not cosmetics. Entries are iterated in the source's
+stored order verbatim -- no natural sort, no renumbering, no repair of archives whose
+ordering is already wrong. Readers own the sort; this tool never silently reorders a
+book. Because nothing is renumbered, a page that fails and is copied through stays at
+its original index, so the book gets a hole rather than a misnumbering.
 
-Every entry written out is ZIP_STORED. JXL is already entropy-coded, so deflate
-measured under 1% gain while costing real CPU on every page.
+Every entry written out is ZIP_STORED. JXL is already entropy-coded, so deflate measured
+under 1% gain while costing real CPU on every page.
 """
 
 import os
@@ -57,9 +56,9 @@ CHUNK = 1 << 20
 class ArchiveError(Exception):
     """The run could not proceed.
 
-    Raised before any output is published. `report` carries whatever was learned
-    before the abort, so the CLI can still name the pages that failed instead of
-    printing only the abort reason.
+    Raised before any output is published. `report` carries whatever was learned before
+    the abort, so the CLI can still name the pages that failed instead of printing only
+    the abort reason.
     """
 
     def __init__(self, message: str, report: Report | None = None):
@@ -138,19 +137,19 @@ def destination_for(path: str, page_format: str = DEFAULT_FORMAT) -> str:
 
 
 def collision_key(output_name: str) -> str:
-    """The name a reader will actually resolve an output entry by.
+    """Return the name a reader will actually resolve an output entry by.
 
-    Comparing output names literally is not enough. ``page.jxl`` and
-    ``page.JXL`` are distinct strings, so a literal check writes both and
-    reports success -- yet ZIP readers on macOS and Windows routinely resolve
-    member names case-insensitively, and archives assembled on macOS can carry
-    NFD-normalised names that collide after normalisation. Either way the second
-    member shadows the first and a converted page silently vanishes.
+    Comparing output names literally is not enough. ``page.jxl`` and ``page.JXL`` are
+    distinct strings, so a literal check writes both and reports success -- yet ZIP
+    readers on macOS and Windows routinely resolve member names case-insensitively, and
+    archives assembled on macOS can carry NFD-normalised names that collide after
+    normalisation. Either way the second member shadows the first and a converted page
+    silently vanishes.
 
-    So the comparison folds case and normalises to NFC. Folding can report a
-    collision where the names would in fact have stayed distinct on a strictly
-    case-sensitive reader; that costs a refused archive the owner can resolve by
-    renaming, which is far cheaper than a silent duplicate.
+    So the comparison folds case and normalises to NFC. Folding can report a collision
+    where the names would in fact have stayed distinct on a strictly case-sensitive
+    reader; that costs a refused archive the owner can resolve by renaming, which is far
+    cheaper than a silent duplicate.
     """
     return unicodedata.normalize("NFC", output_name).casefold()
 
@@ -158,12 +157,12 @@ def collision_key(output_name: str) -> str:
 def build_plan(names: list[str]) -> list[OutputPlan]:
     """Classify every entry, in the order given.
 
-    Aborts when two entries would be written under a name a reader resolves
-    identically. Writing a ZIP with a duplicate member is not an error as far as
-    `zipfile` is concerned: the second member simply shadows the first, so a
-    converted page would silently vanish from a run that then reports success.
-    Renaming is not an option either -- the spec forbids it -- so the only safe
-    answer is to refuse the archive and say which entries collide.
+    Aborts when two entries would be written under a name a reader resolves identically.
+    Writing a ZIP with a duplicate member is not an error as far as `zipfile` is
+    concerned: the second member simply shadows the first, so a converted page would
+    silently vanish from a run that then reports success. Renaming is not an option
+    either -- the spec forbids it -- so the only safe answer is to refuse the archive
+    and say which entries collide.
     """
     plans = [classify(name) for name in names]
 
@@ -209,18 +208,17 @@ DEFAULT_ENTRY_TEMPLATE = EntryTemplate(date_time=(1980, 1, 1, 0, 0, 0))
 class EntrySource(Protocol):
     """What any container must offer to be converted.
 
-    Three things, no more: entry names in the order the source stores them, the
-    bytes of one named entry, and an optional per-entry output template. The
-    order is *supplied* -- a reader that staged its extraction to a directory
-    and then walked it would return filesystem order, and the entry count and
-    order guarantee would be unenforceable. A read that fails raises
-    `ArchiveError` naming that entry. `template_for` returning `None` means the
-    source has no notion of metadata and the documented default applies.
+    Three things, no more: entry names in the order the source stores them, the bytes of
+    one named entry, and an optional per-entry output template. The order is *supplied*
+    -- a reader that staged its extraction to a directory and then walked it would
+    return filesystem order, and the entry count and order guarantee would be
+    unenforceable. A read that fails raises `ArchiveError` naming that entry.
+    `template_for` returning `None` means the source has no notion of metadata and the
+    documented default applies.
 
-    A reader creates regular files only, if it touches the filesystem at all,
-    inside a directory the tool owns, and cleans up on every exit path the way
-    `encode.run` does. An entry that is a link or a device is refused rather
-    than materialised.
+    A reader creates regular files only, if it touches the filesystem at all, inside a
+    directory the tool owns, and cleans up on every exit path the way `encode.run` does.
+    An entry that is a link or a device is refused rather than materialised.
     """
 
     def names_in_order(self) -> list[str]:
@@ -284,7 +282,7 @@ class ZipSource:
         return b"".join(chunks)
 
     def template_for(self, name: str) -> EntryTemplate:
-        """The entry's own timestamp and attributes, carried to the output."""
+        """Return the entry's own timestamp and attributes for the output."""
         info = self._info(name)
         return EntryTemplate(
             date_time=info.date_time,
@@ -374,7 +372,7 @@ def _parse_mode(mode: str) -> int | None:
 
 
 def _mode_token(attributes: str) -> str | None:
-    """The `ls -l` mode word in an `Attributes` value, or None.
+    """Return the `ls -l` mode word in an `Attributes` value, or None.
 
     `7z` prints `Attributes = A -rw-r--r--` on POSIX and a bare flag word on a
     filesystem with no mode; only the ten-character word carries anything.
@@ -396,10 +394,10 @@ def _parse_modified(value: str) -> tuple | None:
 def _sevenzip_entry(block: "dict[str, str]") -> _SevenZipEntry:
     """One parsed block, or None-worthy defaults where a field is absent.
 
-    A directory's `Path` carries no trailing slash, unlike a ZIP's, and
-    `classify` decides from the name alone. So the slash is restored here: a
-    directory entry reaches the gate the way the ZIP path presents one, and the
-    output keeps a directory where a directory was, instead of a zero-byte file.
+    A directory's `Path` carries no trailing slash, unlike a ZIP's, and `classify`
+    decides from the name alone. So the slash is restored here: a directory entry
+    reaches the gate the way the ZIP path presents one, and the output keeps a directory
+    where a directory was, instead of a zero-byte file.
     """
     mode_token = _mode_token(block.get("Attributes", ""))
     mode = _parse_mode(mode_token) if mode_token else None
@@ -420,12 +418,12 @@ def _sevenzip_entry(block: "dict[str, str]") -> _SevenZipEntry:
 
 
 def _parse_sevenzip_listing(text: str) -> list[_SevenZipEntry]:
-    """The entry blocks of `7z l -slt`, in the order `7z` printed them.
+    """Parse the entry blocks of `7z l -slt`, in the order `7z` printed them.
 
-    That order is the archive's stored order; nothing here sorts or walks. The
-    archive's own header is a block too, but it carries `Physical Size` and
-    `Headers Size` rather than a plain `Size`, so requiring `Path` and `Size`
-    skips it without depending on the separator line.
+    That order is the archive's stored order; nothing here sorts or walks. The archive's
+    own header is a block too, but it carries `Physical Size` and `Headers Size` rather
+    than a plain `Size`, so requiring `Path` and `Size` skips it without depending on
+    the separator line.
     """
     entries: list[_SevenZipEntry] = []
     block: dict[str, str] = {}
@@ -458,7 +456,7 @@ class _UnrarEntry:
 
 
 def _parse_unrar_listing(text: str) -> list[_UnrarEntry]:
-    """The entry blocks of `unrar l`, in the order `unrar` printed them.
+    """Parse the entry blocks of `unrar l`, in the order `unrar` printed them.
 
     That order is the archive's stored order; nothing here sorts or walks.
     Unrar output is a simple table with columns: Attributes, Size, Date, Time, Name
@@ -641,10 +639,10 @@ class SevenZipSource:
     """The CB7/7Z reader: a staged extraction behind the same seam as ZIP.
 
     `7z l -slt` supplies the entry order and each entry's metadata *before* any
-    extraction, so nothing walks the extracted tree. The listing is read first
-    so a link or device entry is refused before `7z x` could materialise it.
-    Extraction is one `7z x` into a temp directory this reader owns; `close`
-    removes it on every exit path `Converter.convert` takes.
+    extraction, so nothing walks the extracted tree. The listing is read first so a link
+    or device entry is refused before extraction. Extraction uses `7z` to unpack into a
+    temp directory this reader owns; `close` removes it on every exit path
+    `Converter.convert` takes.
     """
 
     def __init__(self, path: str) -> None:
@@ -673,11 +671,11 @@ class SevenZipSource:
     def _refuse_encrypted(self, path: str) -> None:
         """Refuse the whole source, by name, if any entry needs a password.
 
-        Refused from the listing rather than left to extraction, which is where
-        `7z` reports only "Break signaled" -- and refused rather than skipped,
-        because the output is rebuilt from entries that must be read, so there
-        is no pass-through answer. The owner gets a line saying what it is, and
-        every other input in the run still converts.
+        Refused from the listing rather than left to extraction, which is where `7z`
+        reports only "Break signaled" -- and refused rather than skipped, because the
+        output is rebuilt from entries that must be read, so there is no pass-through
+        answer. The owner gets a line saying what it is, and every other input in the
+        run still converts.
         """
         for entry in self._entries:
             if entry.encrypted:
@@ -689,10 +687,10 @@ class SevenZipSource:
     def _refuse_links(self, path: str) -> None:
         """Refuse the whole source before `7z x` if any entry is not a file.
 
-        Extraction is all-or-nothing into one tree, so a link cannot be skipped
-        while the rest is served; the alternative to refusing is materialising
-        it, which contract 1.6 forbids. A hard link shows up as a regular file
-        in the listing, so only a typed link or device is caught here.
+        Extraction is all-or-nothing into one tree, so a link cannot be skipped while
+        the rest is served; the alternative to refusing is materialising it, which
+        contract 1.6 forbids. A hard link shows up as a regular file in the listing, so
+        only a typed link or device is caught here.
         """
         for entry in self._entries:
             if entry.mode is None:
@@ -718,8 +716,8 @@ class SevenZipSource:
     def read(self, name: str) -> bytes:
         """Read one extracted entry's full contents.
 
-        A directory entry has no bytes of its own, so it reads as empty, the
-        same answer `zipfile` gives for a directory member.
+        A directory entry has no bytes of its own, so it reads as empty, the same answer
+        `zipfile` gives for a directory member.
         """
         entry = self._entry(name)
         target = os.path.join(self._workdir, name)
@@ -732,7 +730,7 @@ class SevenZipSource:
             raise ArchiveError(f"cannot read {name}: {exc}") from exc
 
     def template_for(self, name: str) -> EntryTemplate | None:
-        """The entry's own timestamp and mode, carried to the output.
+        """Return the entry's own timestamp and mode for the output.
 
         Returns None only when the listing carried neither, so the documented
         default applies: a reader that can supply real values does. The mode is
@@ -838,7 +836,7 @@ class UnrarSource:
             raise ArchiveError(f"cannot read {name}: {exc}") from exc
 
     def template_for(self, name: str) -> EntryTemplate | None:
-        """The entry's own timestamp and mode, carried to the output."""
+        """Return the entry's own timestamp and mode for the output."""
         entry = self._entry(name)
         if entry.date_time is None and entry.mode is None:
             return None
@@ -922,13 +920,13 @@ _ZIP_MIN_YEAR, _ZIP_MAX_YEAR = 1980, 2107
 
 
 def _zip_date_time(date_time: tuple) -> tuple:
-    """A timestamp ZIP can store, or the documented default when it cannot.
+    """Return a timestamp ZIP can store, or the documented default when it cannot.
 
-    `zipfile` raises below 1980 and overflows its struct above 2107, and a
-    source's stamp is not something this tool can vouch for -- `7z` stores a
-    1970 epoch for a file with no usable mtime, and a crafted archive can carry
-    anything. A traceback is not the answer; the default is, which is exactly
-    what a source with no timestamp gets.
+    `zipfile` raises below 1980 and overflows its struct above 2107, and a source's
+    stamp is not something this tool can vouch for -- `7z` stores a 1970 epoch for a
+    file with no usable mtime, and a crafted archive can carry anything. A traceback is
+    not the answer; the default is, which is exactly what a source with no timestamp
+    gets.
     """
     if len(date_time) != 6 or not _ZIP_MIN_YEAR <= date_time[0] <= _ZIP_MAX_YEAR:
         return DEFAULT_ENTRY_TEMPLATE.date_time
@@ -936,7 +934,7 @@ def _zip_date_time(date_time: tuple) -> tuple:
 
 
 def _stored_info(plan: OutputPlan, template: EntryTemplate) -> zipfile.ZipInfo:
-    """A fresh ZipInfo for the output, preserving name, timestamp and attrs."""
+    """Return a fresh ZipInfo for the output, preserving name, timestamp and attrs."""
     info = zipfile.ZipInfo(
         plan.output_name, date_time=_zip_date_time(template.date_time)
     )
@@ -951,14 +949,13 @@ def _stored_info(plan: OutputPlan, template: EntryTemplate) -> zipfile.ZipInfo:
 class Converter:
     """Transcodes one archive, reporting as it goes.
 
-    `strict` promotes a page-level `cjxl` failure into a fatal error: no output
-    file is published at all. Without it, a failed page is copied through under
-    its original name so the archive stays complete, and the exit code is non-
-    zero.
+    `strict` promotes a page-level `cjxl` failure into a fatal error: no output file is
+    published at all. Without it, a failed page is copied through under its original
+    name so the archive stays complete, and the exit code is not zero.
 
-    `page_format` is the segment between the stem and the container in every
-    output name, and nothing else: the bytes written are the same either way
-    until a second format is one this tool can encode.
+    `page_format` is the segment between the stem and the container in every output
+    name, and nothing else: the bytes written are the same either way until a second
+    format is one this tool can encode.
     """
 
     def __init__(
@@ -992,9 +989,9 @@ class Converter:
     ) -> Report:
         """Convert `path`, publishing `<name>.<format>.cbz` atomically.
 
-        Returns a `Report`. Raises `ArchiveError` only when no output could be
-        produced at all; the exception carries the partial `report` so the
-        caller can still name the pages that failed.
+        Returns a `Report`. Raises `ArchiveError` only when no output could be produced
+        at all; the exception carries the partial `report` so the caller can still name
+        the pages that failed.
         """
         destination = destination_for(path, self.page_format)
         report = Report(source=path, destination=destination)
@@ -1085,9 +1082,9 @@ class Converter:
     def _open_temp(self, destination: str):
         """Temp file in the destination directory, so os.replace is atomic.
 
-        Returns `(temp_path, handle, target)`. The handle is returned rather
-        than dropped because `ZipFile` will not close a file object it did not
-        open, and an unflushed buffer would be fsynced as-is.
+        Returns `(temp_path, handle, target)`. The handle is returned rather than
+        dropped because `ZipFile` will not close a file object it did not open, and an
+        unflushed buffer would be fsynced as-is.
         """
         directory = os.path.dirname(destination) or "."
         handle = tempfile.NamedTemporaryFile(
@@ -1299,13 +1296,13 @@ class Converter:
     ) -> None:
         """Classify and measure without writing anything.
 
-        Every entry is read, not just the pages: a pass-through whose CRC is bad
-        must fail the dry run exactly as it fails the real run, or the preview
-        would promise an outcome the real run does not deliver.
+        Every entry is read, not just the pages: a pass-through whose CRC is bad must
+        fail the dry run exactly as it fails the real run, or the preview would promise
+        an outcome the real run does not deliver.
 
-        Pages are still encoded so the report can state real size figures rather
-        than estimates, but the bytes land in a per-page temp file that
-        `encode.run` removes before returning.
+        Pages are still encoded so the report can state real size figures rather than
+        estimates, but the bytes land in a per-page temp file that `encode.run` removes
+        before returning.
         """
         data = source.read(name)
         size = len(data)
