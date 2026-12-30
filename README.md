@@ -477,9 +477,9 @@ canonical types. `release-please` derives version bumps only from them.
 `make hooks` installs the [`pre-commit`](https://pre-commit.com) hooks declared
 in `.pre-commit-config.yaml`:
 
-- `pre-commit` runs `ruff check --fix`, `docformatter`, and `ruff format` on
-  staged Python files. A hook that rewrites a file aborts the commit; re-stage
-  and commit again.
+- `pre-commit` runs `ruff check --fix`, `docformatter` (on staged files under
+  `cbx_jackal/`), and `ruff format` on staged Python files. A hook that rewrites
+  a file aborts the commit; re-stage and commit again.
 - `commit-msg` runs `gitlint` with the checked-in `.gitlint` configuration and
   enforces the Conventional Commits rules above.
 - `pre-push` runs `make type-check test check-docs docstring-check`.

@@ -123,7 +123,7 @@ def find_tool(tool: str = TOOL) -> str | None:
 
 
 def missing(names: Iterable[str]) -> list[Tool]:
-    """The registered tools in `names` that are not on PATH.
+    """Return the registered tools in `names` that are not on PATH.
 
     An unknown name is ignored rather than raising: the registry is the whole
     vocabulary here, and a caller naming something outside it has already made
@@ -140,10 +140,10 @@ def missing(names: Iterable[str]) -> list[Tool]:
 def missing_message(tools: Sequence[Tool]) -> str:
     """One message naming every missing tool, in severity order.
 
-    A header names them all; each block then carries that tool's own install
-    guidance and says whether it stops the run or only skips the inputs that
-    need it. Stop-severity tools come first, so the one that cannot be worked
-    around is named before the one that can.
+    A header names them all; each block then carries that tool's own install guidance
+    and says whether it stops the run or only skips the inputs that need it. Stop-
+    severity tools come first, so the one that cannot be worked around is named before
+    the one that can.
     """
     ordered = sorted(tools, key=lambda tool: not tool.stops_run)
     names = ", ".join(tool.name for tool in ordered)

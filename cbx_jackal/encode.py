@@ -45,8 +45,8 @@ _NOISE_PREFIXES = (
 class EncodeResult:
     """Outcome of one `cjxl` invocation.
 
-    `data` is the encoded JXL bytes when `ok` is True, else None. `error` is a
-    verbatim-derived single-line explanation when `ok` is False.
+    `data` is the encoded JXL bytes when `ok` is True, else None. `error` is a verbatim-
+    derived single-line explanation when `ok` is False.
     """
 
     ok: bool
@@ -61,7 +61,7 @@ class EncodeResult:
 
 
 def is_lossless(quality: int | None) -> bool:
-    """True when the run keeps JPEG bitstream reconstruction data.
+    """Return True when the run keeps JPEG bitstream reconstruction data.
 
     `quality` of None means lossless. A quality of 100 or above is clamped to
     the lossless invocation rather than emitted as
@@ -77,12 +77,11 @@ def build_command(
     output_path: str,
     quality: int | None,
 ) -> list[str]:
-    """The `cjxl` argv for one page.
+    """Build the `cjxl` argv for one page.
 
-    Lossless passes only `--lossless_jpeg=1`. Lossy passes **both**
-    `--quality=N` and `--lossless_jpeg=0`; dropping the second flag makes every
-    lossy run fail. Every flag is written in libjxl's long form, which `cjxl`
-    spells as `--name=value`.
+    Lossless passes only `--lossless_jpeg=1`. Lossy passes **both** `--quality=N` and
+    `--lossless_jpeg=0`; dropping the second flag makes every lossy run fail. Every flag
+    is written in libjxl's long form, which `cjxl` spells as `--name=value`.
     """
     if is_lossless(quality):
         return [cjxl, "--lossless_jpeg=1", input_path, output_path]
@@ -114,11 +113,11 @@ _INTERNAL_TRACE = re.compile(r"(JXL_FAILURE:|^\S*\.cc:\d+:)")
 
 
 def _best_line(lines: list[str]) -> str | None:
-    """The first line libjxl wrote for the owner rather than for itself.
+    """Return the first line libjxl wrote for the owner rather than for itself.
 
     Verified on 0.11.1: a corrupt JPEG ends with "Error while decoding the JPEG
-    image..." above the generic wrapper, undecodable bytes end with "Getting
-    pixel data failed.", and the quality trap is a single plain line.
+    image..." above the generic wrapper, undecodable bytes end with "Getting pixel data
+    failed.", and the quality trap is a single plain line.
     """
     if not lines:
         return None
@@ -131,9 +130,9 @@ def _best_line(lines: list[str]) -> str | None:
 def describe_failure(stderr: str, returncode: int) -> str:
     """One-line explanation for a non-zero `cjxl` exit.
 
-    Kept verbatim from `stderr` apart from dropping the banner and preferring
-    libjxl's owner-facing line over its internal traces, and summarised as `cjxl
-    exited N (reason)` so the exit code stays visible in the report.
+    Kept verbatim from `stderr` apart from dropping the banner and preferring libjxl's
+    owner-facing line over its internal traces. The result is `cjxl exited N (reason)`,
+    which keeps the exit code visible in the report.
     """
     lines = _meaningful_lines(stderr)
     reason = _best_line(lines)
@@ -150,14 +149,13 @@ def run(
 ) -> EncodeResult:
     """Transcode `source` bytes to JXL via a per-page temp file pair.
 
-    The page bytes are staged on disk because `cjxl` only accepts file paths,
-    and the encoded result is read back into memory so the caller can write a
-    single clean archive. Both temp files are removed on every exit path.
+    The page bytes are staged on disk because `cjxl` only accepts file paths, and the
+    encoded result is read back into memory so the caller can write a single clean
+    archive. Both temp files are removed on every exit path.
 
-    `cjxl` is a reliable oracle: it exits non-zero and writes no output for
-    truncated and garbage JPEGs, so a non-zero exit alone is sufficient to
-    classify the entry as not-converted. Any partial output it might leave is
-    ignored rather than trusted.
+    `cjxl` is a reliable oracle: it exits non-zero and writes no output for truncated
+    and garbage JPEGs, so a non-zero exit alone is sufficient to classify the entry as
+    not-converted. Any partial output it might leave is ignored rather than trusted.
     """
     workdir = tempfile.mkdtemp(prefix="cbx-jackal-")
     stem = os.path.join(workdir, "page")

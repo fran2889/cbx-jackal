@@ -2,9 +2,9 @@
 # SPDX-License-Identifier: GPL-3.0-only
 """Command line interface.
 
-Exit code is non-zero if and only if a JPEG entry failed to convert, plus the
-reserved codes for usage and environment problems. Pass-throughs never make a
-healthy run look failed.
+Exit code is non-zero if and only if a JPEG entry failed to convert, plus the reserved
+codes for usage and environment problems. Pass-throughs never make a healthy run look
+failed.
 """
 
 import argparse
@@ -154,8 +154,8 @@ def _validate_quality(quality: int | None) -> int | None:
 def _validate_box_dimension(value: int | None, name: str) -> int | None:
     """Validate a box dimension (max-width or max-height).
 
-    Must be a positive integer if provided. Zero or negative values are usage
-    errors, not silent no-ops.
+    Must be a positive integer if provided. Zero or negative values are usage errors,
+    not silent no-ops.
     """
     if value is None:
         return None

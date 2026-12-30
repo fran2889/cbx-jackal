@@ -95,8 +95,8 @@ class Report:
     def ok(self) -> bool:
         """True when no JPEG entry failed to convert.
 
-        The exit code is non-zero if and only if a JPEG entry failed to convert,
-        so an abort is also a failure.
+        The exit code is non-zero if and only if a JPEG entry failed to convert, so an
+        abort is also a failure.
         """
         return not self.failures and self.abort_reason is None
 
@@ -139,13 +139,13 @@ class Report:
     def size_line(self) -> str | None:
         """Describe the archives as they exist on disk, not as payload sums.
 
-        Entry payload bytes are not the file's size: ZIP framing, the central
-        directory, and whatever compression the *source* used all sit outside
-        them. Summing payloads could claim a 43% saving on a deflated archive
-        whose published file was 5% smaller, or hide an archive that grew. So
-        the published figure is `os.path.getsize` of the file actually written,
-        and the fallback for a dry run -- where no file exists -- says so rather
-        than quietly passing an estimate off as a measurement.
+        Entry payload bytes are not the file's size: ZIP framing, the central directory,
+        and whatever compression the *source* used all sit outside them. Summing
+        payloads could claim a 43% saving on a deflated archive whose published file was
+        5% smaller, or hide an archive that grew. So the published figure is
+        `os.path.getsize` of the file actually written, and the fallback for a dry run
+        -- where no file exists -- says so rather than quietly passing an estimate off
+        as a measurement.
         """
         if self.source_size_bytes is None:
             return None

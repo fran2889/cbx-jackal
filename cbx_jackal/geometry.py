@@ -58,9 +58,8 @@ SOF_MARKERS = (SOF0, SOF1, SOF2, SOF3)
 def _read_jpeg_dimensions_from_sof(jpeg_bytes: bytes) -> tuple[int, int] | None:
     """Extract width and height from a JPEG SOF (Start of Frame) segment.
 
-    Scans the JPEG bytes for SOF0-SOF3 markers and reads the height and width
-    from the frame header. Returns (width, height) or None if no valid SOF
-    found.
+    Scans the JPEG bytes for SOF0-SOF3 markers and reads the height and width from the
+    frame header. Returns (width, height) or None if no valid SOF found.
     """
     if len(jpeg_bytes) < 4:
         return None
@@ -130,9 +129,9 @@ def _read_jpeg_dimensions_from_sof(jpeg_bytes: bytes) -> tuple[int, int] | None:
 def get_jpeg_dimensions(jpeg_bytes: bytes) -> tuple[int, int] | None:
     """Extract width and height from JPEG bytes.
 
-    Returns (width, height) tuple or None if dimensions cannot be extracted.
-    This function scans the JPEG for SOF (Start of Frame) markers and extracts
-    the encoded dimensions from the frame header.
+    Returns (width, height) tuple or None if dimensions cannot be extracted. This
+    function scans the JPEG for SOF (Start of Frame) markers and extracts the encoded
+    dimensions from the frame header.
     """
     return _read_jpeg_dimensions_from_sof(jpeg_bytes)
 
@@ -325,9 +324,9 @@ def _parse_exif_orientation(app1_data: bytes) -> int | None:
 def read_exif_orientation(jpeg_bytes: bytes) -> int | None:
     """Read EXIF orientation tag from JPEG bytes.
 
-    Returns the orientation value (1-8) or None if not found or not parseable.
-    The ImageMagick build in use cannot write EXIF orientation tags, so this
-    byte-level parsing is the only reliable way.
+    Returns the orientation value (1-8) or None if not found or not parseable. The
+    ImageMagick build in use cannot write EXIF orientation tags, so this byte-level
+    parsing is the only reliable way.
     """
     app1_data = _find_app1_segment(jpeg_bytes)
     if app1_data is None:

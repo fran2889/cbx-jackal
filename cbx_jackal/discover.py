@@ -72,7 +72,7 @@ GLOB_MAGIC = ("*", "?", "[")
 
 
 def output_suffix(page_format: str = DEFAULT_FORMAT) -> str:
-    """The suffix an output in `page_format` carries: `.jxl.cbz` today.
+    """Return the suffix an output in `page_format` carries: `.jxl.cbz` today.
 
     Raises `ValueError` for anything not declared in `PAGE_FORMATS`. The check
     belongs here rather than at the call sites because this is the one place an
@@ -99,9 +99,8 @@ OUTPUT_SUFFIX = output_suffix()
 def has_magic(name: str) -> bool:
     """Whether `name` is a pattern to expand rather than a literal path.
 
-    A path with none of `GLOB_MAGIC` in it is never handed to `glob`, so an
-    archive whose name really does contain `*` is converted rather than
-    reinterpreted.
+    A path with none of `GLOB_MAGIC` in it is never handed to `glob`, so an archive
+    whose name really does contain `*` is converted rather than reinterpreted.
     """
     return any(character in name for character in GLOB_MAGIC)
 
@@ -109,11 +108,11 @@ def has_magic(name: str) -> bool:
 def is_output_name(name: str) -> bool:
     """Whether `name` is an output this tool could have written.
 
-    One suffix per declared format, not "any dotted word before `.cbz`". A
-    `.cbz` this tool cannot name is still a book worth converting, and skipping
-    it because its stem happens to contain a dot would drop it without a word;
-    the day a second format is declared, its outputs are covered here by adding
-    to `PAGE_FORMATS` and by nothing else.
+    One suffix per declared format, not "any dotted word before `.cbz`". A `.cbz` this
+    tool cannot name is still a book worth converting, and skipping it because its stem
+    happens to contain a dot would drop it without a word; the day a second format is
+    declared, its outputs are covered here by adding to `PAGE_FORMATS` and by nothing
+    else.
     """
     lowered = name.lower()
     return any(
@@ -124,10 +123,10 @@ def is_output_name(name: str) -> bool:
 def is_archive(name: str) -> bool:
     """Whether `name` is an input this tool converts.
 
-    An output of this tool is excluded even though `.cbz` is in
-    `ARCHIVE_SUFFIXES`, so rescanning a converted directory is a no-op rather
-    than a second generation of output. Which names those are comes from
-    `is_output_name`, the same declaration the output name is built from.
+    An output of this tool is excluded even though `.cbz` is in `ARCHIVE_SUFFIXES`, so
+    rescanning a converted directory is a no-op rather than a second generation of
+    output. Which names those are comes from `is_output_name`, the same declaration the
+    output name is built from.
     """
     if is_output_name(name):
         return False
@@ -135,7 +134,7 @@ def is_archive(name: str) -> bool:
 
 
 def iter_pattern(pattern: str) -> list[str]:
-    """The archives `pattern` matches, sorted.
+    """Return the archives `pattern` matches, sorted.
 
     `glob` yields filesystem order, which is no more alphabetical than
     `os.scandir`'s, so this needs the same sort a directory scan gets.
@@ -159,12 +158,12 @@ def iter_pattern(pattern: str) -> list[str]:
 def iter_directory(directory: str, recursive: bool = False) -> Iterator[str]:
     """Yield the archive paths directly inside `directory`, sorted by name.
 
-    With `recursive`, descends depth-first into subdirectories, each of its own
-    entries sorted the same way.
+    With `recursive`, descends depth-first into subdirectories, each of its own entries
+    sorted the same way.
 
-    An `OSError` from the directory named here propagates: the owner asked for
-    that directory by name, so failing to read it is a real error rather than an
-    accident to shrug off. One raised further down does not -- see `_walk`.
+    An `OSError` from the directory named here propagates: the owner asked for that
+    directory by name, so failing to read it is a real error rather than an accident to
+    shrug off. One raised further down does not -- see `_walk`.
     """
     return _walk(directory, recursive=recursive, nested=False)
 
@@ -172,14 +171,14 @@ def iter_directory(directory: str, recursive: bool = False) -> Iterator[str]:
 def _walk(directory: str, recursive: bool, nested: bool) -> Iterator[str]:
     """One level of the scan, recursing into subdirectories.
 
-    `nested` marks whether this level is somewhere the owner did not name
-    directly, and so decides who absorbs a filesystem error: a skipped
-    subdirectory is a warning and the rest of the tree is still work, whereas an
-    unreadable named directory propagates.
+    `nested` marks whether this level is somewhere the owner did not name directly, and
+    so decides who absorbs a filesystem error: a skipped subdirectory is a warning and
+    the rest of the tree is still work, whereas an unreadable named directory
+    propagates.
 
-    Paths are reported as written, never absolutised. The converter's
-    `destination_for` resolves the destination on its own, so joining onto
-    `directory` as typed is what echoes back the path the owner typed.
+    Paths are reported as written, never absolutised. The converter's `destination_for`
+    resolves the destination on its own, so joining onto `directory` as typed is what
+    echoes back the path the owner typed.
     """
     try:
         with os.scandir(directory) as entries:
